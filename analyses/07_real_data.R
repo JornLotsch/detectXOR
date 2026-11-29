@@ -4,7 +4,11 @@
 #     the repository; set the environment variable XOR_LIPIDOMICS_DIR to the
 #     directory containing the .lrn and .cls files to include this analysis.
 #  2. Pima Indians Diabetes data (R package MASS, 532 complete cases).
+#  3. Spike-in: XOR pairs (default or rotated) embedded into the lipidomics data,
+#     with the real class labels, to assess detection in a realistic background.
+#  4. Runtime of detect_xor() for increasing numbers of variables.
 # Output: results/real_data_*.csv, results/real_data_summary.csv,
+#         results/spike_in_lipidomics.csv, results/runtime.csv,
 #         figures/Figure13_*.{svg,eps} for data sets with detected XOR pairs
 
 source("00_setup.R")
@@ -82,5 +86,70 @@ top <- do.call(rbind, lapply(names(real_data), function(name) {
 }))
 write.csv(top, file.path(RESULTS_DIR, "real_data_top_pairs.csv"), row.names = FALSE)
 print(top, digits = 3)
+
+# 3. Spike-in: a pair of XOR variables built from the real class labels is added
+# to the 43 lipid markers (45 variables, 990 pairs); modes 2, 3 or 4 standard
+# deviations apart, default or rotated configuration, 100 replicates each
+SPIKE_SEPARATIONS <- c(2, 3, 4)
+SPIKE_REPLICATES <- 100
+if (!is.null(real_data$MS_lipidomics)) {
+  base <- real_data$MS_lipidomics
+  spike_jobs <- expand.grid(separation = SPIKE_SEPARATIONS, configuration = c("default", "rotated"),
+                            replicate = seq_len(SPIKE_REPLICATES), stringsAsFactors = FALSE)
+  message("Spike-in: ", nrow(spike_jobs), " screenings")
+  spike_raw <- parallel::mclapply(seq_len(nrow(spike_jobs)), function(j) {
+    job <- spike_jobs[j, ]
+    set.seed(6e6 + j)
+    a <- stats::rbinom(nrow(base), 1, 0.5)
+    b <- ifelse(base$class == 1, a, 1 - a)
+    x <- job$separation * a + stats::rnorm(nrow(base))
+    y <- job$separation * b + stats::rnorm(nrow(base))
+    if (job$configuration == "rotated") {
+      xy <- cbind(x + y, x - y)
+      x <- xy[, 1]
+      y <- xy[, 2]
+    }
+    data <- cbind(base, Spike_1 = x, Spike_2 = y)
+    res <- suppressMessages(detect_xor(data, class_col = "class", n_perm = N_PERM,
+                                       split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES,
+                                       winsor_limits = WINSOR_LIMITS))$results_df
+    is_spike <- res$var1 == "Spike_1" & res$var2 == "Spike_2"
+    data.frame(job, spike_detected = res$xor_shape_detected[is_spike] && res$xor_pattern[is_spike] == job$configuration,
+               other_detections = sum(res$xor_shape_detected[!is_spike]))
+  }, mc.cores = N_CORES)
+  spike_raw <- do.call(rbind, spike_raw)
+  spike_summary <- do.call(rbind, lapply(split(spike_raw, spike_raw[c("configuration", "separation")], drop = TRUE), function(d) {
+    ci <- wilson_ci(sum(d$spike_detected), nrow(d))
+    data.frame(configuration = d$configuration[1], separation = d$separation[1], replicates = nrow(d),
+               spike_detection_rate = mean(d$spike_detected), lower = ci[1], upper = ci[2],
+               datasets_with_other_detections = sum(d$other_detections > 0),
+               max_other_detections = max(d$other_detections))
+  }))
+  write.csv(spike_summary, file.path(RESULTS_DIR, "spike_in_lipidomics.csv"), row.names = FALSE)
+  print(spike_summary)
+}
+
+# 4. Runtime of one screening (single core, B = 999 permutations) for n = 400
+# cases and increasing numbers of variables, and for the lipidomics data
+runtime_rows <- lapply(c(10, 25, 50, 100), function(d) {
+  set.seed(7e6 + d)
+  data <- data.frame(matrix(stats::rnorm(400 * d), 400), class = rep(1:2, each = 200))
+  t <- system.time(suppressMessages(detect_xor(data, n_perm = N_PERM, max_cores = 1)))[["elapsed"]]
+  data.frame(data = "simulated", n = 400, variables = d, pairs = choose(d, 2), n_perm = N_PERM, cores = 1, seconds = t)
+})
+if (!is.null(real_data$MS_lipidomics)) {
+  for (b in c(N_PERM, N_PERM_REAL)) {
+    set.seed(42)
+    t <- system.time(suppressMessages(detect_xor(real_data$MS_lipidomics, n_perm = b, max_cores = 1)))[["elapsed"]]
+    runtime_rows[[length(runtime_rows) + 1]] <- data.frame(data = "MS_lipidomics", n = nrow(real_data$MS_lipidomics),
+                                                           variables = 43, pairs = choose(43, 2), n_perm = b,
+                                                           cores = 1, seconds = t)
+  }
+}
+runtime <- do.call(rbind, runtime_rows)
+runtime$cpu <- tryCatch(sub(".*: ", "", grep("model name", readLines("/proc/cpuinfo"), value = TRUE)[1]),
+                        error = function(e) NA)
+write.csv(runtime, file.path(RESULTS_DIR, "runtime.csv"), row.names = FALSE)
+print(runtime)
 
 write_session_info("07_real_data")

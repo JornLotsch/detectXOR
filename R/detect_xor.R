@@ -55,8 +55,10 @@
 #' @param use_complete Logical. Whether to use only complete cases (default: TRUE).
 #' @param balance_classes Logical. Whether to randomly down-sample the larger class
 #'   to the size of the smaller class before screening (default: FALSE). Recommended
-#'   for marked class imbalance, under which rotated XOR patterns can be
-#'   misrepresented by the tile boundaries.
+#'   for marked class imbalance: the class-wise tau of the rotated configuration
+#'   is computed from the sum and difference of the standardized variables, whose
+#'   back-rotation is sheared when the classes are imbalanced, so that rotated XOR
+#'   patterns are rarely detected in imbalanced data.
 #' @param abs_diff_threshold Deprecated and ignored (used by detectXOR < 0.2.0).
 #' @return List containing:
 #'   \itemize{

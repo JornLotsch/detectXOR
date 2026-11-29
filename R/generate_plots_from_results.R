@@ -363,12 +363,15 @@ process_pairs_for_xy <- function(variable_pairs, data, results_df, class_col, sc
 #' Calculate boundaries for XY plot
 #'
 #' Uses the same cutpoint computation as the tile assignment of detect_xor()
-#' (winsorization, then range-based or quantile-based splitting).
+#' (winsorization, then range-based or quantile-based splitting). Pairs detected
+#' as rotated patterns are shown in re-rotated coordinates, in which the tile
+#' grid used for detection is not axis-parallel; no lines are drawn for them.
 #' @noRd
 calculate_boundaries <- function(combined_data, quantile_lines, line_method,
                                  winsor_limits = c(0.05, 0.95), winsorize = TRUE) {
   cut_at <- function(v, k) tile_cutpoints(v, line_method, quantile_lines, winsor_limits, winsorize)[k]
   combined_data %>%
+    dplyr::filter(!grepl("\\|\\|rotated$", var1_var2)) %>%
     dplyr::group_by(var1_var2) %>%
     dplyr::summarise(
       x_q1 = cut_at(x, 1),

@@ -1,0 +1,7 @@
+"configuration","separation","replicates","spike_detection_rate","lower","upper","datasets_with_other_detections","max_other_detections"
+"default",2,100,0.65,0.55254443296888,0.736357517569025,0,0
+"rotated",2,100,0,0,0.0369934982069857,0,0
+"default",3,100,1,0.963006501793014,1,0,0
+"rotated",3,100,0.04,0.0156633039915476,0.0983707143588792,0,0
+"default",4,100,1,0.963006501793014,1,0,0
+"rotated",4,100,0.43,0.337332985241101,0.527846104507877,29,5

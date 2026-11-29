@@ -37,7 +37,7 @@ The \code{line_method} parameter controls how reference lines are calculated:
   \item "quantile": Lines are placed at the specified quantiles of the data distribution
   \item "range": Lines are placed at the specified fractions of the winsorized range (equal-width thirds by default)
 }
-The lines are computed with the same function as the tile boundaries of \code{detect_xor()}.
+The lines are computed with the same function as the tile boundaries of \code{detect_xor()}. Pairs detected as rotated patterns are shown in re-rotated coordinates, in which the tile grid used for detection is not axis-parallel; no lines are drawn for them.
 
 If no XOR patterns are detected, an empty plot with an appropriate message is returned.
 
