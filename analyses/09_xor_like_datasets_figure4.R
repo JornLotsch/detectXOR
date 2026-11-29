@@ -393,6 +393,26 @@ plot(
 )
 
 # -----------------------------------------------------------------------------
+# 10b. Dataset: unimodal XOR
+#
+# Both variables are normally distributed around 5 (one cloud), and the class
+# follows the XOR rule of the two variables at their centre, i.e., the signs of
+# the deviations from 5: class 1 has deviations of equal sign, class 2 of
+# opposite sign. The class arrangement is XOR, but there are no separated
+# clusters.
+# -----------------------------------------------------------------------------
+
+set.seed(43)
+U_s1 <- sample(c(-1, 1), n1, replace = TRUE)
+U_s2 <- sample(c(-1, 1), n - n1, replace = TRUE)
+
+XOR_unimodal <- data.frame(
+  Cls = as.factor(c(rep(1, n1), rep(2, n - n1))),
+  A = 5 + 1.5 * c(U_s1 * abs(rnorm(n1)), U_s2 * abs(rnorm(n - n1))),
+  B = 5 + 1.5 * c(U_s1 * abs(rnorm(n1)), -U_s2 * abs(rnorm(n - n1)))
+)
+
+# -----------------------------------------------------------------------------
 # 11. Dataset: non-XOR filled control
 #
 # The class labels are rearranged so that the filled quadrants no longer
@@ -514,7 +534,8 @@ selected_datasets <- list(
   XOR_class1_neg_corr = XOR_class1_neg_corr,
   # XOR_class1_neg_pos_corr = XOR_class1_neg_pos_corr,
   # XOR_neg_pos_corr = XOR_neg_pos_corr,
-  XOR_filled = XOR_filled
+  XOR_filled = XOR_filled,
+  XOR_unimodal = XOR_unimodal
   # no_XOR_filled = no_XOR_filled
   # XOR_filled_u = XOR_filled_u
   # no_XOR_filled_u = no_XOR_filled_u
@@ -896,7 +917,7 @@ ggsave(
   plot = XOR_datasets_combined_plot,
   device = svglite::svglite,
   width = 6,
-  height = 12,
+  height = 15,
   units = "in"
 )
 
@@ -906,7 +927,7 @@ ggsave(
   plot = XOR_datasets_combined_plot,
   device = grDevices::postscript,
   width = 6,
-  height = 12,
+  height = 15,
   units = "in",
   onefile = FALSE,
   horizontal = FALSE,

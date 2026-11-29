@@ -5,7 +5,7 @@ The repository accompanies the publication cited [below](#citation); the method 
 
 ## Overview
 
-Traditional feature selection methods often miss complex non-linear relationships where variables interact to produce class differences. The `detectXOR` package specifically targets **XOR patterns** - relationships where class discrimination only emerges through variable interactions, not individual variables alone.
+Traditional feature selection methods often miss complex non-linear relationships where variables interact to produce class differences. The `detectXOR` package specifically targets **XOR patterns** - relationships where class discrimination only emerges through variable interactions, not individual variables alone. Whereas interaction tests, classifiers or projections report an interaction or structure and leave its interpretation to the user, `detectXOR` gives a direct, tested verdict for each variable pair: XOR pattern or not, and if so, default or rotated (45°).
 
 ### Key capabilities
 
