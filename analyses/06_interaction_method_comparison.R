@@ -62,7 +62,8 @@ mdr_balanced_accuracy <- function(cc) {
 permutation_p <- function(stat) (1 + sum(stat[-1] >= stat[1] - 1e-12)) / length(stat)
 
 compare_methods <- function(data) {
-  res <- suppressWarnings(suppressMessages(detect_xor(data, n_perm = N_PERM, check_occupancy = TRUE)))$results_df
+  res <- suppressWarnings(suppressMessages(detect_xor(data, n_perm = N_PERM, check_occupancy = TRUE, split_method = SPLIT_METHOD,
+                                                          split_quantiles = SPLIT_QUANTILES, winsor_limits = WINSOR_LIMITS)))$results_df
   d <- data
   d$X <- as.numeric(scale(d$X))
   d$Y <- as.numeric(scale(d$Y))

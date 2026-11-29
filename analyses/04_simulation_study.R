@@ -17,6 +17,7 @@ run_replicate <- function(condition, seed) {
   data <- simulate_dataset(condition$scenario, condition$n, condition$distribution, condition$prop_class1)
   res <- suppressWarnings(suppressMessages(
     detect_xor(data, n_perm = N_PERM, balance_classes = condition$balance_classes,
+               split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES, winsor_limits = WINSOR_LIMITS,
                extreme_handling = if (condition$distribution == "binary") "none" else "winsorize")
   ))$results_df
   summarize_detection(res)

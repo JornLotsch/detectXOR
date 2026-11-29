@@ -25,9 +25,11 @@
 
 ## Other
 
-* The range-based reference lines of `generate_xy_plot_from_results()` and the
-  reports are placed relative to the 5th-95th percentile range, matching the
-  default tile boundaries, and `line_method = "range"` is the new default.
+* The reference lines of `generate_xy_plot_from_results()` and the reports are
+  computed with the same function as the tile boundaries of `detect_xor()`
+  (winsorization, then range-based or quantile-based splitting); new argument
+  `winsor_limits`, and with the full `detect_xor()` output the detection
+  settings are used by default. `line_method = "range"` is the new default.
 * Invalid `split_quantiles` in range-based splitting fall back to c(1/3, 2/3)
   with a warning.
 

@@ -12,7 +12,9 @@ datasets <- load_example_datasets()
 
 run_detection <- function(data, ...) {
   set.seed(42)
-  suppressMessages(detect_xor(data, class_col = "class", n_perm = N_PERM, max_cores = N_CORES, ...))
+  suppressMessages(detect_xor(data, class_col = "class", n_perm = N_PERM, max_cores = N_CORES,
+                              split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES,
+                              winsor_limits = WINSOR_LIMITS, ...))
 }
 
 # Down-sample class 2 to a fraction of its size (as in the original analysis)
@@ -157,7 +159,7 @@ save_figure <- function(plot, name, width, height) {
 res_rotated <- results[results$dataset == "XOR_data_plus_rotated_100", ]
 figure7 <- cowplot::plot_grid(
   generate_spaghetti_plot_from_results(res_rotated, datasets$XOR_data_plus_rotated, "class"),
-  generate_xy_plot_from_results(res_rotated, datasets$XOR_data_plus_rotated, "class"),
+  xy_plot(res_rotated, datasets$XOR_data_plus_rotated),
   ncol = 1, labels = "AUTO"
 )
 save_figure(figure7, "Figure7", width = 12, height = 14)
@@ -214,7 +216,7 @@ show_pair <- res_pseudo[res_pseudo$var1 == "Variable_C" & res_pseudo$var2 == "Va
 show_pair$xor_shape_detected <- TRUE # flag for display only
 figure9 <- cowplot::plot_grid(
   generate_spaghetti_plot_from_results(show_pair, datasets$pseudoXOR_data_first250, "class"),
-  generate_xy_plot_from_results(show_pair, datasets$pseudoXOR_data_first250, "class"),
+  xy_plot(show_pair, datasets$pseudoXOR_data_first250),
   ncol = 2, labels = "AUTO"
 )
 save_figure(figure9, "Figure9", width = 12, height = 6)

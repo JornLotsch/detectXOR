@@ -106,14 +106,9 @@ tile_rects <- function(xb, yb, tiles) {
   )[[tiles]]
   lapply(coords, function(r) annotate("rect", xmin = r[1], xmax = r[2], ymin = r[3], ymax = r[4], fill = "lightyellow", alpha = 0.3))
 }
-# Default tile boundaries of detect_xor(): equal-width thirds of the range
-# between the 5th and 95th percentiles (winsorized range)
-range_thirds <- function(v) {
-  lims <- stats::quantile(v, c(0.05, 0.95), names = FALSE)
-  lims[1] + c(1, 2) / 3 * (lims[2] - lims[1])
-}
-xb <- range_thirds(xor_cd$Variable_C)
-yb <- range_thirds(xor_cd$Variable_D)
+# Tile boundaries as used by detect_xor() (SPLIT_METHOD etc., see 00_setup.R)
+xb <- tile_boundaries(xor_cd$Variable_C)
+yb <- tile_boundaries(xor_cd$Variable_D)
 dot_default <- ggplot(xor_cd, aes(x = Variable_C, y = Variable_D, color = factor(class))) +
   tile_rects(xb, yb, "corners") +
   geom_point() +
@@ -125,8 +120,8 @@ dot_default <- ggplot(xor_cd, aes(x = Variable_C, y = Variable_D, color = factor
   labs(title = "XOR dotplot", color = "Class", x = "Variable 1", y = "Variable 2") +
   theme(legend.position = "inside", legend.position.inside = c(0.5, 0.5),
         legend.background = element_rect(fill = ggplot2::alpha("white", 0.5)))
-xb <- range_thirds(xor_hi$Variable_H)
-yb <- range_thirds(xor_hi$Variable_I)
+xb <- tile_boundaries(xor_hi$Variable_H)
+yb <- tile_boundaries(xor_hi$Variable_I)
 xm <- stats::median(xor_hi$Variable_H)
 ym <- stats::median(xor_hi$Variable_I)
 dot_rotated <- ggplot(xor_hi, aes(x = Variable_H, y = Variable_I, color = factor(class))) +

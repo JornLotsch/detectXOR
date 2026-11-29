@@ -13,7 +13,8 @@ SENSITIVITY_SCENARIOS <- c("null", "xor", "xor_rotated", "xor_noise_20", "xor_ov
 N_SAMPLE <- 400
 REPLICATES <- 200
 
-defaults <- list(split_method = "range", split_quantiles = c(1/3, 2/3), check_tau = TRUE,
+defaults <- list(split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES, winsor_limits = WINSOR_LIMITS,
+                 check_tau = TRUE,
                  check_occupancy = FALSE, tau_threshold = 0.3, purity_threshold = 0.8,
                  min_tile_share = 0.05)
 settings <- c(

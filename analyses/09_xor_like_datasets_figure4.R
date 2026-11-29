@@ -606,7 +606,9 @@ names(all_data_wide) <- c(
 # with the tau criterion disabled
 run_fig4 <- function(...) {
   set.seed(42)
-  suppressMessages(detectXOR::detect_xor(data = all_data_wide, class_col = "Cls", n_perm = N_PERM, ...))$results_df
+  suppressMessages(detectXOR::detect_xor(data = all_data_wide, class_col = "Cls", n_perm = N_PERM,
+                                         split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES,
+                                         winsor_limits = WINSOR_LIMITS, ...))$results_df
 }
 xor_results_default <- run_fig4()
 xor_results_occ <- run_fig4(check_occupancy = TRUE)

@@ -70,12 +70,17 @@ generate_spaghetti_plot_from_results <- function(results, data, class_col, scale
 #' @param class_col Character string specifying the class column name.
 #' @param scale_data Logical indicating whether to scale variables to unit variance. 
 #'   Should match the scaling used in \code{detect_xor()}. Default: TRUE.
-#' @param quantile_lines Numeric vector of quantiles for reference lines when 
-#'   line_method = "quantile". Default: c(1/3, 2/3).
+#' @param quantile_lines Numeric vector of positions of the reference lines:
+#'   quantiles for \code{line_method = "quantile"}, or fractions of the
+#'   winsorized range for \code{line_method = "range"}. Default: c(1/3, 2/3).
 #' @param line_method Character string specifying boundary calculation method:
-#'   "quantile" or "range" (fractions \code{quantile_lines} of the range between the
-#'   5th and 95th percentiles, matching the default tile boundaries of
-#'   \code{detect_xor}). Default: "range".
+#'   "quantile" or "range". The lines are computed in the same way as the tile
+#'   boundaries of \code{detect_xor()}. Default: "range".
+#' @param winsor_limits Numeric vector of length 2. Winsorization quantiles applied
+#'   before computing the lines, as in \code{detect_xor()}. Default: c(0.05, 0.95).
+#'   If \code{results} is the full output of \code{detect_xor()}, \code{line_method},
+#'   \code{quantile_lines}, and \code{winsor_limits} are taken from its settings
+#'   unless specified explicitly.
 #' 
 #' @return A ggplot2 object. Returns an empty plot with message if no XOR patterns detected.
 #' 
@@ -98,13 +103,25 @@ generate_spaghetti_plot_from_results <- function(results, data, class_col, scale
 #' 
 #' # Using range-based boundaries
 #' plot <- generate_xy_plot_from_results(results, XOR_data, "class",
-#'                                      line_method = "range")
+#'                                      line_method = "quantile")
 #' }
 #' 
 #' @seealso \code{\link{detect_xor}}, \code{\link{generate_spaghetti_plot_from_results}}
 #' @export
 generate_xy_plot_from_results <- function(results, data, class_col, scale_data = TRUE,
-                                          quantile_lines = c(1/3, 2/3), line_method = "range") {
+                                          quantile_lines = c(1/3, 2/3), line_method = "range",
+                                          winsor_limits = c(0.05, 0.95)) {
+
+  # With the full detect_xor() output, the reference lines follow the settings
+  # used for detection unless specified explicitly
+  winsorize <- TRUE
+  if (is.list(results) && !is.data.frame(results) && !is.null(results$settings)) {
+    st <- results$settings
+    if (missing(line_method) && !is.null(st$split_method)) line_method <- st$split_method
+    if (missing(quantile_lines) && !is.null(st$split_quantiles)) quantile_lines <- st$split_quantiles
+    if (missing(winsor_limits) && !is.null(st$winsor_limits)) winsor_limits <- st$winsor_limits
+    if (!is.null(st$extreme_handling)) winsorize <- st$extreme_handling == "winsorize"
+  }
 
   # Input validation
   if (!line_method %in% c("quantile", "range")) {
@@ -132,7 +149,7 @@ generate_xy_plot_from_results <- function(results, data, class_col, scale_data =
   combined_data <- process_pairs_for_xy(variable_pairs, data, results_df, class_col, scale_data)
 
   # Calculate boundaries
-  boundaries <- calculate_boundaries(combined_data, quantile_lines, line_method)
+  boundaries <- calculate_boundaries(combined_data, quantile_lines, line_method, winsor_limits, winsorize)
 
   # Create facet annotations
   facet_colors <- create_facet_annotations(results_df, variable_pairs)
@@ -344,35 +361,22 @@ process_pairs_for_xy <- function(variable_pairs, data, results_df, class_col, sc
 }
 
 #' Calculate boundaries for XY plot
+#'
+#' Uses the same cutpoint computation as the tile assignment of detect_xor()
+#' (winsorization, then range-based or quantile-based splitting).
 #' @noRd
-calculate_boundaries <- function(combined_data, quantile_lines, line_method) {
-  if (line_method == "quantile") {
-    boundaries <- combined_data %>%
-      dplyr::group_by(var1_var2) %>%
-      dplyr::summarise(
-        x_q1 = quantile(x, quantile_lines[1], na.rm = TRUE),
-        x_q2 = quantile(x, quantile_lines[2], na.rm = TRUE),
-        y_q1 = quantile(y, quantile_lines[1], na.rm = TRUE),
-        y_q2 = quantile(y, quantile_lines[2], na.rm = TRUE),
-        .groups = "drop"
-      )
-  } else {
-    range_line <- function(v, f) {
-      lims <- stats::quantile(v, c(0.05, 0.95), na.rm = TRUE, names = FALSE)
-      lims[1] + f * (lims[2] - lims[1])
-    }
-    boundaries <- combined_data %>%
-      dplyr::group_by(var1_var2) %>%
-      dplyr::summarise(
-        x_q1 = range_line(x, quantile_lines[1]),
-        x_q2 = range_line(x, quantile_lines[2]),
-        y_q1 = range_line(y, quantile_lines[1]),
-        y_q2 = range_line(y, quantile_lines[2]),
-        .groups = "drop"
-      )
-  }
-
-  return(boundaries)
+calculate_boundaries <- function(combined_data, quantile_lines, line_method,
+                                 winsor_limits = c(0.05, 0.95), winsorize = TRUE) {
+  cut_at <- function(v, k) tile_cutpoints(v, line_method, quantile_lines, winsor_limits, winsorize)[k]
+  combined_data %>%
+    dplyr::group_by(var1_var2) %>%
+    dplyr::summarise(
+      x_q1 = cut_at(x, 1),
+      x_q2 = cut_at(x, 2),
+      y_q1 = cut_at(y, 1),
+      y_q2 = cut_at(y, 2),
+      .groups = "drop"
+    )
 }
 
 #' Create facet annotations with XOR purity and adjusted permutation p-values

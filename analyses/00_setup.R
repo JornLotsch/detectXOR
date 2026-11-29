@@ -26,6 +26,25 @@ N_CORES <- as.integer(Sys.getenv("XOR_CORES", max(1, parallel::detectCores() - 1
 # Number of permutations used in all detect_xor() calls
 N_PERM <- 999
 
+# Grid partitioning used in all detect_xor() calls and for the tile boundaries
+# drawn in the figures (detectXOR defaults: equal-width thirds of the range
+# after winsorization at the 5th and 95th percentiles). For tertiles, set
+# SPLIT_METHOD <- "quantile".
+SPLIT_METHOD <- "range"
+SPLIT_QUANTILES <- c(1/3, 2/3)
+WINSOR_LIMITS <- c(0.05, 0.95)
+
+# Tile boundaries of one variable, computed with the same function as in detect_xor()
+tile_boundaries <- function(x) {
+  detectXOR:::tile_cutpoints(x, SPLIT_METHOD, SPLIT_QUANTILES, WINSOR_LIMITS)
+}
+
+# XY plots of detected pairs with the tile boundaries used for detection
+xy_plot <- function(results, data, class_col = "class") {
+  generate_xy_plot_from_results(results, data, class_col, line_method = SPLIT_METHOD,
+                                quantile_lines = SPLIT_QUANTILES, winsor_limits = WINSOR_LIMITS)
+}
+
 # Load the example data sets created by 01_generate_datasets.R
 load_example_datasets <- function() {
   file <- file.path(DATA_DIR, "example_datasets.rds")

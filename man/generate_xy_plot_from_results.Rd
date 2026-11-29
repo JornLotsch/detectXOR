@@ -11,7 +11,8 @@ generate_xy_plot_from_results(
   class_col,
   scale_data = TRUE,
   quantile_lines = c(1/3, 2/3),
-  line_method = "range"
+  line_method = "range",
+  winsor_limits = c(0.05, 0.95)
 )
 }
 \arguments{
@@ -19,8 +20,9 @@ generate_xy_plot_from_results(
 \item{data}{Original dataset containing variables and classes}
 \item{class_col}{Character string specifying the name of the class column}
 \item{scale_data}{Logical indicating whether to scale variables before plotting (default: TRUE)}
-\item{quantile_lines}{Numeric vector of length 2 specifying quantiles for reference lines (default: c(1/3, 2/3))}
+\item{quantile_lines}{Numeric vector of length 2 specifying the positions of the reference lines: quantiles for \code{line_method = "quantile"}, fractions of the winsorized range for \code{line_method = "range"} (default: c(1/3, 2/3))}
 \item{line_method}{Character string specifying the boundary calculation method, either "quantile" or "range" (default: "range")}
+\item{winsor_limits}{Numeric vector of length 2 with the winsorization quantiles applied before computing the lines, as in \code{detect_xor()} (default: c(0.05, 0.95)). If \code{results} is the full output of \code{detect_xor()}, \code{line_method}, \code{quantile_lines} and \code{winsor_limits} are taken from its settings unless specified explicitly.}
 }
 \value{
 Returns a ggplot object. No files are saved automatically.
@@ -33,8 +35,9 @@ The function automatically handles both original and rotated XOR patterns, apply
 The \code{line_method} parameter controls how reference lines are calculated:
 \itemize{
   \item "quantile": Lines are placed at the specified quantiles of the data distribution
-  \item "range": Lines are placed at the specified fractions of the range between the 5th and 95th percentiles (equal-width thirds by default, matching the default tile boundaries of detect_xor)
+  \item "range": Lines are placed at the specified fractions of the winsorized range (equal-width thirds by default)
 }
+The lines are computed with the same function as the tile boundaries of \code{detect_xor()}.
 
 If no XOR patterns are detected, an empty plot with an appropriate message is returned.
 
@@ -55,11 +58,11 @@ xy_plot <- generate_xy_plot_from_results(
 print(xy_plot)
 
 # Using different boundary method
-xy_plot_range <- generate_xy_plot_from_results(
+xy_plot_tertiles <- generate_xy_plot_from_results(
   results = results,
   data = XOR_data,
   class_col = "class",
-  line_method = "range"
+  line_method = "quantile"
 )
 
 # Save the plot if needed

@@ -44,14 +44,10 @@ assign_3x3_tiles <- function(data, var1_name, var2_name, split_method = "range",
     warning("Variable '", var2_name, "' has insufficient variation for tile assignment", call. = FALSE)
   }
 
-  # Determine split points
-  if (split_method == "quantile") {
-    x_limits <- compute_quantile_splits(var1_values, split_quantiles)
-    y_limits <- compute_quantile_splits(var2_values, split_quantiles)
-  } else {
-    x_limits <- split_range_into_thirds(var1_values, split_quantiles)
-    y_limits <- split_range_into_thirds(var2_values, split_quantiles)
-  }
+  # Determine split points (the data are already preprocessed, i.e., winsorized
+  # if requested, so no further winsorization here)
+  x_limits <- tile_cutpoints(var1_values, split_method, split_quantiles, winsorize = FALSE)
+  y_limits <- tile_cutpoints(var2_values, split_method, split_quantiles, winsorize = FALSE)
 
   # Internal function for flexible group assignment: if no values fall strictly
   # between the limits (e.g., binary data), values at the upper limit are "high"
@@ -149,6 +145,35 @@ diagnostic_occupancy_test <- function(tiles, pattern, tail_mass = c(0, 0)) {
   )
 }
 
+
+#' Tile cutpoints of one variable, as used by detect_xor()
+#'
+#' Computes the two cutpoints of the 3 x 3 grid for one variable: optional
+#' winsorization at the quantiles \code{winsor_limits} (as in the preprocessing
+#' of \code{detect_xor()} with \code{extreme_handling = "winsorize"}), followed
+#' by range-based or quantile-based splitting. Cutpoints are equivariant under
+#' linear transformations, so they can be computed on standardized or raw values.
+#' Used by the tile assignment and by the reference lines of the plots, so that
+#' both use identical boundaries.
+#' @param x Numeric vector.
+#' @param split_method "range" or "quantile".
+#' @param split_quantiles Positions of the cutpoints (range fractions or quantiles).
+#' @param winsor_limits Lower and upper winsorization quantiles.
+#' @param winsorize Logical; whether to winsorize before splitting.
+#' @return Numeric vector of length 2.
+#' @noRd
+tile_cutpoints <- function(x, split_method = "range", split_quantiles = c(1/3, 2/3),
+                           winsor_limits = c(0.05, 0.95), winsorize = TRUE) {
+  if (winsorize) {
+    lims <- stats::quantile(x, probs = winsor_limits, na.rm = TRUE, names = FALSE)
+    x <- pmin(pmax(x, lims[1]), lims[2])
+  }
+  if (split_method == "quantile") {
+    unname(compute_quantile_splits(x, split_quantiles))
+  } else {
+    split_range_into_thirds(x, split_quantiles)
+  }
+}
 
 #' Compute robust quantile splits with fallback to range splits
 #' @noRd

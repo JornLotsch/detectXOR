@@ -39,7 +39,9 @@ for (name in names(real_data)) {
   data <- real_data[[name]]
   message("Screening ", name, ": ", nrow(data), " cases, ", ncol(data) - 1, " variables")
   set.seed(42)
-  res <- suppressMessages(detect_xor(data, class_col = "class", n_perm = N_PERM_REAL, max_cores = N_CORES))$results_df
+  res <- suppressMessages(detect_xor(data, class_col = "class", n_perm = N_PERM_REAL, max_cores = N_CORES,
+                                         split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES,
+                                         winsor_limits = WINSOR_LIMITS))$results_df
   write.csv(res, file.path(RESULTS_DIR, paste0("real_data_", name, ".csv")), row.names = FALSE)
 
   # Univariate class differences for comparison (Wilcoxon tests, Benjamini-Hochberg)
@@ -60,7 +62,7 @@ for (name in names(real_data)) {
   if (any(res$xor_shape_detected)) {
     figure <- cowplot::plot_grid(
       generate_spaghetti_plot_from_results(res, data, "class"),
-      generate_xy_plot_from_results(res, data, "class"),
+      xy_plot(res, data),
       ncol = 1, labels = "AUTO"
     )
     ggsave(file.path(FIGURES_DIR, paste0("Figure13_", name, ".svg")), figure, width = 12, height = 12)

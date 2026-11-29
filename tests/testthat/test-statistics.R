@@ -69,3 +69,21 @@ test_that("the occupancy test separates localized from area-filling XOR patterns
     expect_gt(diagnostic_occupancy_test(t2, "default")$occupancy_p_value, 0.01)
   }
 })
+
+test_that("plot reference lines equal the tile boundaries of detect_xor", {
+  set.seed(22)
+  data(XOR_data, package = "detectXOR")
+  result <- suppressMessages(detect_xor(XOR_data, n_perm = 99))
+  pair <- result$pair_list[["Variable_C||Variable_D"]]$data
+  for (method in c("range", "quantile")) {
+    tiles <- assign_3x3_tiles(pair, "Variable_C", "Variable_D", method)
+    # Cutpoints from raw, standardized values with winsorization in tile_cutpoints()
+    z <- as.numeric(scale(XOR_data$Variable_C))
+    w <- XOR_data$Variable_C
+    lims <- stats::quantile(w, c(0.05, 0.95))
+    w <- pmin(pmax(w, lims[1]), lims[2])
+    expected <- (attr(tiles, "x_breaks")[2:3] * stats::sd(w) + mean(w) - mean(XOR_data$Variable_C)) /
+      stats::sd(XOR_data$Variable_C)
+    expect_equal(tile_cutpoints(z, method), expected, tolerance = 1e-8)
+  }
+})
