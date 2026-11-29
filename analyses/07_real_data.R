@@ -5,7 +5,7 @@
 #     directory containing the .lrn and .cls files to include this analysis.
 #  2. Pima Indians Diabetes data (R package MASS, 532 complete cases).
 # Output: results/real_data_*.csv, results/real_data_summary.csv,
-#         figures/Figure12_*.{svg,eps} for data sets with detected XOR pairs
+#         figures/Figure13_*.{svg,eps} for data sets with detected XOR pairs
 
 source("00_setup.R")
 library(ggplot2)
@@ -63,8 +63,8 @@ for (name in names(real_data)) {
       generate_xy_plot_from_results(res, data, "class"),
       ncol = 1, labels = "AUTO"
     )
-    ggsave(file.path(FIGURES_DIR, paste0("Figure12_", name, ".svg")), figure, width = 12, height = 12)
-    ggsave(file.path(FIGURES_DIR, paste0("Figure12_", name, ".eps")), figure, width = 12, height = 12, device = grDevices::cairo_ps)
+    ggsave(file.path(FIGURES_DIR, paste0("Figure13_", name, ".svg")), figure, width = 12, height = 12)
+    ggsave(file.path(FIGURES_DIR, paste0("Figure13_", name, ".eps")), figure, width = 12, height = 12, device = grDevices::cairo_ps)
   }
 }
 summary_table <- do.call(rbind, summary_rows)

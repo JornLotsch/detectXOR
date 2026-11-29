@@ -1,19 +1,28 @@
 #' @title Detect XOR-like patterns in pairwise variable relationships
 #' @description Screens all pairs of numeric variables in a two-class data set for
-#'   XOR-like patterns. Each pair is partitioned into a 3 x 3 tertile grid, and
-#'   the class composition of the four critical tiles of the default (corner
-#'   tiles) and rotated (edge-center tiles) XOR manifestation is evaluated.
+#'   XOR-like patterns. Each pair is partitioned into a 3 x 3 grid (by default,
+#'   equal-width thirds of the range of the preprocessed, i.e., winsorized,
+#'   values), and the class composition of the four diagnostic tiles of the
+#'   default (corner tiles) and rotated (edge-center tiles) XOR manifestation is
+#'   evaluated.
 #' @param data Data frame containing variables and class column.
 #' @param class_col Character. Name of the class column (default: "class").
 #' @param check_tau Logical. Whether to require opposite class-wise Kendall tau
 #'   correlations for a positive XOR call (default: TRUE).
+#' @param check_occupancy Logical. Whether to require that the diagnostic tiles of
+#'   the selected manifestation contain more observations than expected if the
+#'   observations were spread uniformly over the plane (one-sided exact binomial
+#'   test at \code{p_threshold}) for a positive XOR call (default: FALSE). This
+#'   optional, stricter criterion rejects XOR-like class arrangements without
+#'   concentrated clusters (e.g., uniformly filled quadrants), but also XOR
+#'   patterns whose modes are only moderately separated.
 #' @param compute_axes_parallel_significance Logical. Whether to compute the four
 #'   group-wise Wilcoxon tests along the axes of the critical tiles and require
 #'   all of them to be significant for a positive XOR call (default: FALSE). The
 #'   tests are not applied to pairs of binary variables.
 #' @param p_threshold Numeric. Significance level for the adjusted permutation
-#'   p-value, the one-sided lower confidence bound of the XOR purity, and the
-#'   Wilcoxon tests (default: 0.05).
+#'   p-value, the one-sided lower confidence bound of the XOR purity, the
+#'   diagnostic-tile occupancy test, and the Wilcoxon tests (default: 0.05).
 #' @param tau_threshold Numeric. Minimum absolute class-wise Kendall tau (default: 0.3).
 #' @param purity_threshold Numeric in (0.5, 1). Minimum XOR purity that the lower
 #'   confidence bound must reach (default: 0.8).
@@ -28,9 +37,14 @@
 #'   variable pairs: "maxT" (Westfall-Young single-step max-T, controls the
 #'   family-wise error rate; default) or any method of \code{stats::p.adjust}
 #'   (e.g., "BH", "holm", "none").
-#' @param split_method Character. Method for splitting tiles ("quantile" or "range") (default: "quantile").
-#' @param split_quantiles Numeric vector of length 2. Lower and upper quantile of the
-#'   tile boundaries for \code{split_method = "quantile"} (default: tertiles, c(1/3, 2/3)).
+#' @param split_method Character. Method for placing the tile boundaries:
+#'   "range" (default; boundaries at fractions \code{split_quantiles} of the range
+#'   of the preprocessed values, i.e., equal-width thirds of the winsorized range
+#'   with the default settings) or "quantile" (boundaries at the quantiles
+#'   \code{split_quantiles}, i.e., tertiles by default).
+#' @param split_quantiles Numeric vector of length 2. Positions of the lower and
+#'   upper tile boundaries: fractions of the range for \code{split_method = "range"},
+#'   or quantiles for \code{split_method = "quantile"} (default: c(1/3, 2/3)).
 #' @param max_cores Integer. Maximum number of cores to use for parallel processing (default: 1).
 #' @param extreme_handling Character. Method for handling extreme values: "winsorize",
 #'   "trim" (remove rows with extreme values; "remove" is accepted as a synonym),
@@ -41,8 +55,8 @@
 #' @param use_complete Logical. Whether to use only complete cases (default: TRUE).
 #' @param balance_classes Logical. Whether to randomly down-sample the larger class
 #'   to the size of the smaller class before screening (default: FALSE). Recommended
-#'   for marked class imbalance, under which the quantile-based tile boundaries can
-#'   misrepresent rotated XOR patterns.
+#'   for marked class imbalance, under which rotated XOR patterns can be
+#'   misrepresented by the tile boundaries.
 #' @param abs_diff_threshold Deprecated and ignored (used by detectXOR < 0.2.0).
 #' @return List containing:
 #'   \itemize{
@@ -55,23 +69,36 @@
 #'   The XOR purity is the balanced accuracy of this rule among the observations
 #'   in the critical tiles, maximized over both label assignments (so that the
 #'   result does not depend on class coding) and over the two manifestations.
-#'   It is 0.5 for no XOR structure and 1 for a perfect XOR pattern.
+#'   It is 0.5 for no XOR structure and 1 for a perfect XOR pattern. The
+#'   lower-bound statistic L is the one-sided \code{1 - p_threshold} lower
+#'   confidence bound of the purity (Agresti-Caffo adjustment); it accounts for
+#'   the number of observations in the diagnostic tiles. The manifestation with
+#'   the larger L is selected, and L is the statistic of the permutation test.
 #'
 #'   A pair is called XOR-positive if all of the following hold:
 #'   \enumerate{
-#'     \item the purity exceeds chance: the permutation p-value, adjusted for the
-#'       number of variable pairs, is below \code{p_threshold}. All pairs share
-#'       the same label permutations, which allows max-T adjustment;
-#'     \item the purity is large: its one-sided \code{1 - p_threshold} lower
-#'       confidence bound is at least \code{purity_threshold};
+#'     \item the XOR pattern exceeds chance: the class-label permutation p-value
+#'       of L (maximized over both manifestations), adjusted for the number of
+#'       variable pairs, is below \code{p_threshold}. All pairs share the same
+#'       label permutations, which allows max-T adjustment;
+#'     \item the purity is large: L is at least \code{purity_threshold};
 #'     \item the pattern is complete: each class populates both of its expected
 #'       tiles with at least \code{min_tile_share} of its critical-tile points;
+#'     \item if \code{check_occupancy}, the diagnostic tiles are over-occupied:
+#'       the one-sided binomial p-value of the number of observations in the
+#'       diagnostic tiles of the selected manifestation, against the share
+#'       expected for observations spread uniformly over the plane before
+#'       winsorization (4/9 for equal-width range partitioning without
+#'       winsorization; 0.49 and 0.42 for the default and rotated manifestation
+#'       with the default winsorization), is below \code{p_threshold}. If the area share is undefined (an interval
+#'       of zero width, e.g., for discrete variables with quantile boundaries at
+#'       observed values), the criterion is not applied;
 #'     \item if \code{check_tau}, the class-wise Kendall tau correlations have
 #'       opposite signs and absolute values of at least \code{tau_threshold};
 #'     \item if \code{compute_axes_parallel_significance}, all four group-wise
 #'       Wilcoxon tests are significant (continuous variables only).
 #'   }
-#'   Criteria 4 and 5 are evaluated only for pairs meeting criteria 1 to 3.
+#'   Criteria 4 to 6 are evaluated only for pairs meeting criteria 1 to 3.
 #'   Permutations are drawn from the session's random number generator; call
 #'   \code{set.seed()} beforehand for reproducible p-values. Parallel processing
 #'   is used when \code{max_cores > 1} and the required packages are available.
@@ -89,6 +116,7 @@ detect_xor <- function(
   data,
   class_col = "class",
   check_tau = TRUE,
+  check_occupancy = FALSE,
   compute_axes_parallel_significance = FALSE,
   p_threshold = 0.05,
   tau_threshold = 0.3,
@@ -96,7 +124,7 @@ detect_xor <- function(
   min_tile_share = 0.05,
   n_perm = 999,
   p_adjust_method = "maxT",
-  split_method = "quantile",
+  split_method = "range",
   split_quantiles = c(1/3, 2/3),
   max_cores = 1,
   extreme_handling = "winsorize",
@@ -109,6 +137,9 @@ detect_xor <- function(
   # Input validation
   if (!is.null(abs_diff_threshold)) {
     warning("'abs_diff_threshold' is deprecated and ignored since detectXOR 0.2.0.", call. = FALSE)
+  }
+  if (!is.logical(check_occupancy) || length(check_occupancy) != 1 || is.na(check_occupancy)) {
+    stop("'check_occupancy' must be TRUE or FALSE", call. = FALSE)
   }
   if (!is.numeric(p_threshold) || p_threshold <= 0 || p_threshold >= 1) {
     stop("'p_threshold' must be between 0 and 1", call. = FALSE)
@@ -143,7 +174,7 @@ detect_xor <- function(
   }
 
   settings <- list(
-    class_col = class_col, check_tau = check_tau,
+    class_col = class_col, check_tau = check_tau, check_occupancy = check_occupancy,
     compute_axes_parallel_significance = compute_axes_parallel_significance,
     p_threshold = p_threshold, tau_threshold = tau_threshold,
     purity_threshold = purity_threshold, min_tile_share = min_tile_share,
@@ -185,6 +216,10 @@ detect_xor <- function(
   )
   perm_class2 <- matrix(perm_class2, nrow = length(class_vec))
 
+  # Proportions of observations moved onto the bounds by winsorization, which
+  # enter the reference of the occupancy test
+  tail_mass <- if (extreme_handling == "winsorize") c(winsor_limits[1], 1 - winsor_limits[2]) else c(0, 0)
+
   message("\nStep 2: Computing tile patterns and permutation tests...")
   chunks <- create_balanced_chunks(length(orig_pair_list), n_cores)
   chunk_results <- safe_parallel_execution(
@@ -198,7 +233,8 @@ detect_xor <- function(
         p_threshold = p_threshold,
         split_method = split_method,
         split_quantiles = split_quantiles,
-        min_tile_share = min_tile_share
+        min_tile_share = min_tile_share,
+        tail_mass = tail_mass
       )
     },
     n_cores = n_cores,
@@ -212,10 +248,10 @@ detect_xor <- function(
   if (!any(has_tiles)) {
     stop("Tile pattern computation failed for all variable pairs.", call. = FALSE)
   }
-  purity <- vapply(orig_pair_list[has_tiles], function(x) x$results$tile_pattern$purity, numeric(1))
+  stat_obs <- vapply(orig_pair_list[has_tiles], function(x) x$results$tile_pattern$purity_lower, numeric(1))
   p_raw <- vapply(orig_pair_list[has_tiles], function(x) x$results$tile_pattern$p_value, numeric(1))
   p_adj <- if (p_adjust_method == "maxT") {
-    vapply(purity, function(s) (1 + sum(perm_max >= s - 1e-12)) / (n_perm + 1), numeric(1))
+    vapply(stat_obs, function(s) (1 + sum(perm_max >= s - 1e-12)) / (n_perm + 1), numeric(1))
   } else {
     stats::p.adjust(p_raw, method = p_adjust_method)
   }
@@ -224,6 +260,12 @@ detect_xor <- function(
     tp <- orig_pair_list[[nm]]$results$tile_pattern
     tp$p_adjusted <- unname(p_adj[i])
     tp$candidate <- tp$p_adjusted < p_threshold && tp$purity_lower >= purity_threshold && tp$coverage_ok
+    # Diagnostic-tile occupancy, evaluated for candidate pairs only
+    tp$occupancy_ok <- if (check_occupancy && tp$candidate) {
+      if (is.na(tp$occupancy_p_value)) NA else tp$occupancy_p_value < p_threshold
+    } else {
+      NA
+    }
     orig_pair_list[[nm]]$results$tile_pattern <- tp
   }
 

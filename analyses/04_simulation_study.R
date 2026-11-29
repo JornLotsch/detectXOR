@@ -4,7 +4,7 @@
 #          and false detections among the noise pairs; for imbalanced classes
 #          also with class balancing by down-sampling (balance_classes = TRUE).
 # Output: results/simulation_null.csv, results/simulation_detection.csv,
-#         results/simulation_raw_*.rds, figures/Figure9.{svg,eps}
+#         results/simulation_raw_*.rds, figures/Figure10.{svg,eps}
 
 source("00_setup.R")
 source("simulation_functions.R")
@@ -73,7 +73,7 @@ detection_summary <- merge(
 detection_summary$xor_structure <- detection_summary$scenario %in% XOR_SCENARIOS
 write.csv(detection_summary, file.path(RESULTS_DIR, "simulation_detection.csv"), row.names = FALSE)
 
-# Figure 9: detection rates of the target pair
+# Figure 10: detection rates of the target pair
 scenario_labels <- c(
   xor = "XOR", xor_rotated = "Rotated XOR", xor_noise_10 = "XOR, 10% label noise",
   xor_noise_20 = "XOR, 20% label noise", xor_noise_30 = "XOR, 30% label noise",
@@ -86,7 +86,7 @@ plot_data$scenario <- factor(scenario_labels[plot_data$scenario], levels = scena
 plot_data$classes <- factor(ifelse(plot_data$prop_class1 == 0.5, "balanced (1:1)",
                                    ifelse(plot_data$balance_classes, "imbalanced (1:3), down-sampled", "imbalanced (1:3)")),
                             levels = c("balanced (1:1)", "imbalanced (1:3)", "imbalanced (1:3), down-sampled"))
-figure9 <- ggplot(plot_data, aes(x = n, y = rate_target, color = distribution, linetype = classes)) +
+figure10 <- ggplot(plot_data, aes(x = n, y = rate_target, color = distribution, linetype = classes)) +
   geom_ribbon(aes(ymin = lower_target, ymax = upper_target, fill = distribution), alpha = 0.08, color = NA) +
   geom_line() +
   geom_point(size = 1) +
@@ -100,7 +100,7 @@ figure9 <- ggplot(plot_data, aes(x = n, y = rate_target, color = distribution, l
         strip.text = element_text(colour = "black")) +
   labs(x = "Sample size n", y = "Rate of XOR detection of the target pair",
        color = "Distribution", fill = "Distribution", linetype = "Classes")
-ggsave(file.path(FIGURES_DIR, "Figure9.svg"), figure9, width = 14, height = 7)
-ggsave(file.path(FIGURES_DIR, "Figure9.eps"), figure9, width = 14, height = 7, device = grDevices::cairo_ps)
+ggsave(file.path(FIGURES_DIR, "Figure10.svg"), figure10, width = 14, height = 7)
+ggsave(file.path(FIGURES_DIR, "Figure10.eps"), figure10, width = 14, height = 7, device = grDevices::cairo_ps)
 
 write_session_info("04_simulation_study")

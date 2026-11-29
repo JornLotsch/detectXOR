@@ -7,7 +7,7 @@ build.
 
 ## Requirements
 
-- R >= 4.5 and detectXOR 0.2.0 (`install.packages("detectXOR")`)
+- R >= 4.5 and detectXOR 0.3.0 (from GitHub, see the main README)
 - CRAN packages: ggplot2, dplyr, cowplot, circlize, svglite, ggforce, ggthemes,
   GGally, ggpubr, ggExtra, reshape2, randomForest, e1071, pROC, afex, mixOmics
   (Bioconductor), umap, Umatrix, dbt.DataIO, MASS
@@ -31,15 +31,16 @@ results do not depend on the number of cores.
 | --- | --- | --- |
 | `00_setup.R` | Common settings, package version check, helper functions | |
 | `01_generate_datasets.R` | Example data sets (introductory, rotated/uniform, incomplete, genetic, sliding means) | Sections 2, 3.4 |
-| `02_detection_example_datasets.R` | XOR screening of the example data sets, class imbalance, sliding means | Table 3, Figures 5-8 |
+| `02_detection_example_datasets.R` | XOR screening of the example data sets, class imbalance, sliding means; effect of the optional occupancy criterion (`results/occupancy_effect.csv`) | Table 3, Figures 6-9 |
 | `03_ml_benchmark.R` | Random forest, SVM and logistic regression (with and without interaction) in repeated stratified cross-validation | Table 2 |
-| `04_simulation_study.R` | Family-wise false-positive rate under the null hypothesis; detection rates for XOR and non-XOR structures across sample sizes, distributions and class ratios | Figure 9 |
-| `05_sensitivity_analysis.R` | Sensitivity to tile boundaries, Kendall's tau threshold, minimum purity and minimum tile share | Figure 10 |
-| `06_interaction_method_comparison.R` | Comparison with logistic regression interaction test, interaction information and MDR | Figure 11 |
+| `04_simulation_study.R` | Family-wise false-positive rate under the null hypothesis; detection rates for XOR and non-XOR structures across sample sizes, distributions and class ratios | Figure 10 |
+| `05_sensitivity_analysis.R` | Sensitivity to tile boundaries (range fractions and tertiles), diagnostic-tile occupancy criterion, Kendall's tau threshold, minimum purity and minimum tile share | Figure 11 |
+| `06_interaction_method_comparison.R` | Comparison of variants of the detectXOR rule with logistic regression interaction test, interaction information and MDR | Figure 12 |
 | `07_real_data.R` | Lipid mediators in multiple sclerosis and Pima Indians Diabetes data | Section 4.6 |
-| `08_descriptive_statistics_figures.R` | Conventional tests and descriptive figures | Table 1, Figures 1-4 |
+| `08_descriptive_statistics_figures.R` | Conventional tests and descriptive figures | Table 1, Figures 1-3, 5 |
+| `09_xor_like_datasets_figure4.R` | Synthetic XOR-like data sets (linear, gapped, class 1 without opposing association, filled); detection with and without the class-wise tau criterion | Figure 4 |
 | `simulation_functions.R` | Data generators for scripts 04-06 | |
-| `descriptive_plot_functions.R` | Plot functions for Figures 1-4 | |
+| `descriptive_plot_functions.R` | Plot functions for Figures 1-3 and 5 | |
 
 The lipidomics data of script 07 are not included in the repository; set the
 environment variable `XOR_LIPIDOMICS_DIR` to their location to include this part.

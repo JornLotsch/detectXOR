@@ -73,7 +73,9 @@ generate_spaghetti_plot_from_results <- function(results, data, class_col, scale
 #' @param quantile_lines Numeric vector of quantiles for reference lines when 
 #'   line_method = "quantile". Default: c(1/3, 2/3).
 #' @param line_method Character string specifying boundary calculation method:
-#'   "quantile" or "range". Default: "quantile".
+#'   "quantile" or "range" (fractions \code{quantile_lines} of the range between the
+#'   5th and 95th percentiles, matching the default tile boundaries of
+#'   \code{detect_xor}). Default: "range".
 #' 
 #' @return A ggplot2 object. Returns an empty plot with message if no XOR patterns detected.
 #' 
@@ -102,7 +104,7 @@ generate_spaghetti_plot_from_results <- function(results, data, class_col, scale
 #' @seealso \code{\link{detect_xor}}, \code{\link{generate_spaghetti_plot_from_results}}
 #' @export
 generate_xy_plot_from_results <- function(results, data, class_col, scale_data = TRUE,
-                                          quantile_lines = c(1/3, 2/3), line_method = "quantile") {
+                                          quantile_lines = c(1/3, 2/3), line_method = "range") {
 
   # Input validation
   if (!line_method %in% c("quantile", "range")) {
@@ -355,13 +357,17 @@ calculate_boundaries <- function(combined_data, quantile_lines, line_method) {
         .groups = "drop"
       )
   } else {
+    range_line <- function(v, f) {
+      lims <- stats::quantile(v, c(0.05, 0.95), na.rm = TRUE, names = FALSE)
+      lims[1] + f * (lims[2] - lims[1])
+    }
     boundaries <- combined_data %>%
       dplyr::group_by(var1_var2) %>%
       dplyr::summarise(
-        x_q1 = min(x, na.rm = TRUE) + (max(x, na.rm = TRUE) - min(x, na.rm = TRUE))/3,
-        x_q2 = min(x, na.rm = TRUE) + 2*(max(x, na.rm = TRUE) - min(x, na.rm = TRUE))/3,
-        y_q1 = min(y, na.rm = TRUE) + (max(y, na.rm = TRUE) - min(y, na.rm = TRUE))/3,
-        y_q2 = min(y, na.rm = TRUE) + 2*(max(y, na.rm = TRUE) - min(y, na.rm = TRUE))/3,
+        x_q1 = range_line(x, quantile_lines[1]),
+        x_q2 = range_line(x, quantile_lines[2]),
+        y_q1 = range_line(y, quantile_lines[1]),
+        y_q2 = range_line(y, quantile_lines[2]),
         .groups = "drop"
       )
   }

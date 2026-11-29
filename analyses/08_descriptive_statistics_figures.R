@@ -3,7 +3,7 @@
 # The ESOM/U-matrix panels of Figure 2 are drawn from the trained maps in
 # data/esom; the ESOMs were trained interactively with Umatrix::iEsomTrain
 # (50 x 80 planar grid, 20 epochs).
-# Output: results/table1_*.csv, figures/Figure1-4.{svg,eps}
+# Output: results/table1_*.csv, figures/Figure1-3,5.{svg,eps}
 
 source("00_setup.R")
 source("descriptive_plot_functions.R")
@@ -106,8 +106,14 @@ tile_rects <- function(xb, yb, tiles) {
   )[[tiles]]
   lapply(coords, function(r) annotate("rect", xmin = r[1], xmax = r[2], ymin = r[3], ymax = r[4], fill = "lightyellow", alpha = 0.3))
 }
-xb <- stats::quantile(xor_cd$Variable_C, c(1/3, 2/3))
-yb <- stats::quantile(xor_cd$Variable_D, c(1/3, 2/3))
+# Default tile boundaries of detect_xor(): equal-width thirds of the range
+# between the 5th and 95th percentiles (winsorized range)
+range_thirds <- function(v) {
+  lims <- stats::quantile(v, c(0.05, 0.95), names = FALSE)
+  lims[1] + c(1, 2) / 3 * (lims[2] - lims[1])
+}
+xb <- range_thirds(xor_cd$Variable_C)
+yb <- range_thirds(xor_cd$Variable_D)
 dot_default <- ggplot(xor_cd, aes(x = Variable_C, y = Variable_D, color = factor(class))) +
   tile_rects(xb, yb, "corners") +
   geom_point() +
@@ -119,8 +125,8 @@ dot_default <- ggplot(xor_cd, aes(x = Variable_C, y = Variable_D, color = factor
   labs(title = "XOR dotplot", color = "Class", x = "Variable 1", y = "Variable 2") +
   theme(legend.position = "inside", legend.position.inside = c(0.5, 0.5),
         legend.background = element_rect(fill = ggplot2::alpha("white", 0.5)))
-xb <- stats::quantile(xor_hi$Variable_H, c(1/3, 2/3))
-yb <- stats::quantile(xor_hi$Variable_I, c(1/3, 2/3))
+xb <- range_thirds(xor_hi$Variable_H)
+yb <- range_thirds(xor_hi$Variable_I)
 xm <- stats::median(xor_hi$Variable_H)
 ym <- stats::median(xor_hi$Variable_I)
 dot_rotated <- ggplot(xor_hi, aes(x = Variable_H, y = Variable_I, color = factor(class))) +
@@ -139,16 +145,16 @@ figure3 <- cowplot::plot_grid(
 )
 save_figure(figure3, "Figure3", width = 13, height = 5)
 
-# Figure 4: simulated genetic data
+# Figure 5: simulated genetic data
 genetic <- datasets$XOR_genetic_data
 set.seed(42)
-figure4 <- cowplot::plot_grid(
+figure5 <- cowplot::plot_grid(
   XOR_raw_cat_plot(genetic[, -1], genetic$class),
   grid::grid.grabExpr(print(XOR_matrix_plot(apply(genetic[, -1], 2, function(x) jitter(x, amount = 0.15)),
                                             factor(genetic$class), "XOR_genetic_data",
                                             true_pairs_list = list(c("Variable_C", "Variable_D"))))),
   ncol = 1, rel_heights = c(1, 3), align = "v", axis = "lr", labels = "AUTO"
 )
-save_figure(figure4, "Figure4", width = 12, height = 15)
+save_figure(figure5, "Figure5", width = 12, height = 15)
 
 write_session_info("08_descriptive_statistics_figures")

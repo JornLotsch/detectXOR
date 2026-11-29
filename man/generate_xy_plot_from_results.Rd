@@ -11,7 +11,7 @@ generate_xy_plot_from_results(
   class_col,
   scale_data = TRUE,
   quantile_lines = c(1/3, 2/3),
-  line_method = "quantile"
+  line_method = "range"
 )
 }
 \arguments{
@@ -20,7 +20,7 @@ generate_xy_plot_from_results(
 \item{class_col}{Character string specifying the name of the class column}
 \item{scale_data}{Logical indicating whether to scale variables before plotting (default: TRUE)}
 \item{quantile_lines}{Numeric vector of length 2 specifying quantiles for reference lines (default: c(1/3, 2/3))}
-\item{line_method}{Character string specifying the boundary calculation method, either "quantile" or "range" (default: "quantile")}
+\item{line_method}{Character string specifying the boundary calculation method, either "quantile" or "range" (default: "range")}
 }
 \value{
 Returns a ggplot object. No files are saved automatically.
@@ -33,7 +33,7 @@ The function automatically handles both original and rotated XOR patterns, apply
 The \code{line_method} parameter controls how reference lines are calculated:
 \itemize{
   \item "quantile": Lines are placed at the specified quantiles of the data distribution
-  \item "range": Lines divide the data range into three equal parts
+  \item "range": Lines are placed at the specified fractions of the range between the 5th and 95th percentiles (equal-width thirds by default, matching the default tile boundaries of detect_xor)
 }
 
 If no XOR patterns are detected, an empty plot with an appropriate message is returned.

@@ -5,8 +5,10 @@
 #' @param class_col Character specifying the class column name.
 #' @param scale_data Logical indicating whether to scale variables in plots. Default: TRUE.
 #' @param show_plots Logical indicating whether to display plots. Default: TRUE.
-#' @param quantile_lines Numeric vector of quantiles for reference lines in XY plots. Default: c(1/3, 2/3).
-#' @param line_method Method for boundary calculation ("quantile" or "range"). Default: "quantile".
+#' @param quantile_lines Numeric vector of positions of the reference lines in XY plots: quantiles
+#'   for \code{line_method = "quantile"}, or fractions of the 5th-95th percentile range for
+#'   \code{line_method = "range"}. Default: c(1/3, 2/3).
+#' @param line_method Method for boundary calculation ("quantile" or "range"). Default: "range".
 #' @return Invisibly returns a list containing the formatted table and plots (if generated).
 #' @export
 #' @importFrom dplyr arrange desc
@@ -14,7 +16,7 @@ generate_xor_reportConsole <- function(results, data, class_col,
                                 scale_data = TRUE,
                                 show_plots = TRUE,
                                 quantile_lines = c(1/3, 2/3),
-                                line_method = "quantile") {
+                                line_method = "range") {
 
   # Handle both list and dataframe inputs
   if (is.list(results) && "results_df" %in% names(results)) {
@@ -195,8 +197,10 @@ generate_xor_reportConsole <- function(results, data, class_col,
 #' @param output_file Character specifying the output HTML file name. Default: "xor_detection_report.html".
 #' @param open_browser Logical indicating whether to open the report in browser automatically. Default: TRUE.
 #' @param scale_data Logical indicating whether to scale variables in plots. Default: TRUE.
-#' @param quantile_lines Numeric vector of quantiles for reference lines in XY plots. Default: c(1/3, 2/3).
-#' @param line_method Method for boundary calculation ("quantile" or "range"). Default: "quantile".
+#' @param quantile_lines Numeric vector of positions of the reference lines in XY plots: quantiles
+#'   for \code{line_method = "quantile"}, or fractions of the 5th-95th percentile range for
+#'   \code{line_method = "range"}. Default: c(1/3, 2/3).
+#' @param line_method Method for boundary calculation ("quantile" or "range"). Default: "range".
 #' @return Invisibly returns the file path of the generated HTML report.
 #' @export
 #' @importFrom knitr kable
@@ -209,7 +213,7 @@ generate_xor_reportHTML <- function(results, data, class_col,
                                      open_browser = TRUE,
                                      scale_data = TRUE,
                                      quantile_lines = c(1/3, 2/3),
-                                     line_method = "quantile") {
+                                     line_method = "range") {
 
   # Handle both list and dataframe inputs
   if (is.list(results) && "results_df" %in% names(results)) {
@@ -232,6 +236,7 @@ generate_xor_reportHTML <- function(results, data, class_col,
   specified_cols <- c("var1", "var2", "xor_shape_detected", "xor_pattern", "xor_purity",
                       "purity_lower", "coverage_ok", "p_value", "p_adjusted",
                       "tau_class1", "tau_class1_p_value", "tau_class2", "tau_class2_p_value",
+                      "occupancy_share", "occupancy_expected", "occupancy_p_value", "occupancy_ok",
                       "is_strong_reverse_correlated", "axis_tests_passed")
 
   # Keep only columns that exist in the data

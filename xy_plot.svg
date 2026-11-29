@@ -442,10 +442,10 @@
 <circle cx='186.32' cy='104.82' r='2.58' style='stroke-width: 0.90; stroke: #E69F00; stroke-opacity: 0.70; fill: #E69F00; fill-opacity: 0.70;' />
 <circle cx='152.51' cy='181.83' r='2.58' style='stroke-width: 0.90; stroke: #E69F00; stroke-opacity: 0.70; fill: #E69F00; fill-opacity: 0.70;' />
 <circle cx='127.25' cy='125.52' r='2.58' style='stroke-width: 0.90; stroke: #E69F00; stroke-opacity: 0.70; fill: #E69F00; fill-opacity: 0.70;' />
-<line x1='162.28' y1='329.41' x2='162.28' y2='70.98' style='stroke-width: 1.36; stroke: #666666; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
-<line x1='376.51' y1='329.41' x2='376.51' y2='70.98' style='stroke-width: 1.36; stroke: #666666; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
-<line x1='39.64' y1='258.32' x2='497.03' y2='258.32' style='stroke-width: 1.36; stroke: #666666; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
-<line x1='39.64' y1='147.36' x2='497.03' y2='147.36' style='stroke-width: 1.36; stroke: #666666; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<line x1='211.73' y1='329.41' x2='211.73' y2='70.98' style='stroke-width: 1.36; stroke: #666666; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<line x1='319.07' y1='329.41' x2='319.07' y2='70.98' style='stroke-width: 1.36; stroke: #666666; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<line x1='39.64' y1='232.25' x2='497.03' y2='232.25' style='stroke-width: 1.36; stroke: #666666; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<line x1='39.64' y1='174.67' x2='497.03' y2='174.67' style='stroke-width: 1.36; stroke: #666666; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
 <rect x='39.64' y='70.98' width='457.38' height='258.43' style='stroke-width: 1.36; stroke: #B3B3B3;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHw0MzIuMDA=)'>

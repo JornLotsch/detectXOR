@@ -12,7 +12,7 @@ generate_xor_reportHTML(
   open_browser = TRUE,
   scale_data = TRUE,
   quantile_lines = c(1/3, 2/3),
-  line_method = "quantile"
+  line_method = "range"
 )
 }
 \arguments{
@@ -28,9 +28,11 @@ generate_xor_reportHTML(
 
 \item{scale_data}{Logical indicating whether to scale variables in plots. Default: TRUE.}
 
-\item{quantile_lines}{Numeric vector of quantiles for reference lines in XY plots. Default: c(1/3, 2/3).}
+\item{quantile_lines}{Numeric vector of positions of the reference lines in XY plots: quantiles
+for \code{line_method = "quantile"}, or fractions of the 5th-95th percentile range for
+\code{line_method = "range"}. Default: c(1/3, 2/3).}
 
-\item{line_method}{Method for boundary calculation ("quantile" or "range"). Default: "quantile".}
+\item{line_method}{Method for boundary calculation ("quantile" or "range"). Default: "range".}
 }
 \value{
 Invisibly returns the file path of the generated HTML report.

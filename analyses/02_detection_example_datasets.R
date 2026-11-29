@@ -1,7 +1,8 @@
 # XOR detection in the example data sets (manuscript Sections 3.4.1-3.4.5 and 4.2,
-# Table 3, Figures 5-8).
+# Table 3, Figures 6-9).
 # Output: results/detection_*.csv, results/detection_summary.csv,
-#         results/sliding_means_summary.csv, figures/Figure5-8.{svg,eps}
+#         results/sliding_means_summary.csv, results/occupancy_effect.csv,
+#         figures/Figure6-9.{svg,eps}
 
 source("00_setup.R")
 library(ggplot2)
@@ -91,7 +92,7 @@ summary_table <- do.call(rbind, lapply(split(results, factor(results$dataset, le
 write.csv(summary_table, file.path(RESULTS_DIR, "detection_summary.csv"), row.names = FALSE)
 print(summary_table)
 
-# Figure 5: chord diagram of the detection results
+# Figure 6: chord diagram of the detection results
 type_colors <- c("Correct, as designed" = "#009E73", "Correct, implied by design" = "#CC79A7",
                  "Missing" = "#0072B2", "False positive" = "#D55E00",
                  "No XOR present or detected" = "cornsilk")
@@ -140,10 +141,10 @@ draw_chord_diagram <- function() {
          title = "XOR pair type", box.lty = 0)
   circos.clear()
 }
-svglite::svglite(file.path(FIGURES_DIR, "Figure5.svg"), width = 7, height = 7)
+svglite::svglite(file.path(FIGURES_DIR, "Figure6.svg"), width = 7, height = 7)
 draw_chord_diagram()
 dev.off()
-grDevices::cairo_ps(file.path(FIGURES_DIR, "Figure5.eps"), width = 7, height = 7)
+grDevices::cairo_ps(file.path(FIGURES_DIR, "Figure6.eps"), width = 7, height = 7)
 draw_chord_diagram()
 dev.off()
 
@@ -152,16 +153,16 @@ save_figure <- function(plot, name, width, height) {
   ggsave(file.path(FIGURES_DIR, paste0(name, ".eps")), plot, width = width, height = height, device = grDevices::cairo_ps)
 }
 
-# Figure 6: detected pairs in XOR_data_plus_rotated
+# Figure 7: detected pairs in XOR_data_plus_rotated
 res_rotated <- results[results$dataset == "XOR_data_plus_rotated_100", ]
-figure6 <- cowplot::plot_grid(
+figure7 <- cowplot::plot_grid(
   generate_spaghetti_plot_from_results(res_rotated, datasets$XOR_data_plus_rotated, "class"),
   generate_xy_plot_from_results(res_rotated, datasets$XOR_data_plus_rotated, "class"),
   ncol = 1, labels = "AUTO"
 )
-save_figure(figure6, "Figure6", width = 12, height = 14)
+save_figure(figure7, "Figure7", width = 12, height = 14)
 
-# Figure 7: sliding means data, all pairs screened
+# Figure 8: sliding means data, all pairs screened
 message("Screening XOR_sliding_means_data (", choose(200, 2), " pairs)")
 res_slide <- run_detection(datasets$XOR_sliding_means_data)$results_df
 write.csv(res_slide, file.path(RESULTS_DIR, "detection_XOR_sliding_means_data.csv"), row.names = FALSE)
@@ -195,7 +196,7 @@ write.csv(slide_summary, file.path(RESULTS_DIR, "sliding_means_summary.csv"), ro
 print(slide_summary)
 
 params$XOR <- factor(ifelse(params$xor_shape_detected, "detected", "not detected"), levels = c("detected", "not detected"))
-figure7 <- ggplot(params, aes(x = m1 - m2, y = S)) +
+figure8 <- ggplot(params, aes(x = m1 - m2, y = S)) +
   ggforce::geom_voronoi_tile(aes(fill = XOR, group = -1L), alpha = 0.3, bound = c(-8, 8, 0, 5.6), colour = "grey50",
                              linewidth = 0.5) +
   geom_point(aes(color = XOR, fill = XOR), shape = 21, size = 4, alpha = 0.6) +
@@ -205,17 +206,50 @@ figure7 <- ggplot(params, aes(x = m1 - m2, y = S)) +
   labs(x = expression(m[1] - m[2]), y = "Standard deviation S", color = "XOR", fill = "XOR",
        title = "XOR detection in sliding means data") +
   theme(legend.position = "bottom")
-save_figure(figure7, "Figure7", width = 8, height = 8)
+save_figure(figure8, "Figure8", width = 8, height = 8)
 
-# Figure 8: incomplete XOR pattern (no detection); variables C and D shown
+# Figure 9: incomplete XOR pattern (no detection); variables C and D shown
 res_pseudo <- results[results$dataset == "pseudoXOR_data_first250", ]
 show_pair <- res_pseudo[res_pseudo$var1 == "Variable_C" & res_pseudo$var2 == "Variable_D", ]
 show_pair$xor_shape_detected <- TRUE # flag for display only
-figure8 <- cowplot::plot_grid(
+figure9 <- cowplot::plot_grid(
   generate_spaghetti_plot_from_results(show_pair, datasets$pseudoXOR_data_first250, "class"),
   generate_xy_plot_from_results(show_pair, datasets$pseudoXOR_data_first250, "class"),
   ncol = 2, labels = "AUTO"
 )
-save_figure(figure8, "Figure8", width = 12, height = 6)
+save_figure(figure9, "Figure9", width = 12, height = 6)
+
+# Effect of the optional diagnostic-tile occupancy criterion (Discussion): the
+# same screening with the occupancy criterion enabled, all else unchanged
+message("Screening with the occupancy criterion enabled")
+pair_label <- function(d) paste(sub("Variable_", "", d$var1), sub("Variable_", "", d$var2), sep = "-")
+occupancy_effect <- do.call(rbind, lapply(names(screened), function(name) {
+  default <- results[results$dataset == name, ]
+  occ <- run_detection(screened[[name]], check_occupancy = TRUE)$results_df
+  removed <- default$xor_shape_detected & !occ$xor_shape_detected
+  data.frame(dataset = name, detected_default = sum(default$xor_shape_detected),
+             detected_with_occupancy = sum(occ$xor_shape_detected),
+             removed_by_occupancy = paste(pair_label(occ)[removed], collapse = ", "))
+}))
+occ_slide <- run_detection(datasets$XOR_sliding_means_data, check_occupancy = TRUE)$results_df
+occ_slide$key <- pair_key(occ_slide$var1, occ_slide$var2)
+params$detected_with_occupancy <- occ_slide$xor_shape_detected[match(designed_keys, occ_slide$key)]
+non_designed$detected_with_occupancy <- occ_slide$xor_shape_detected[
+  match(pair_key(non_designed$var1, non_designed$var2), occ_slide$key)]
+occupancy_effect <- rbind(
+  occupancy_effect,
+  do.call(rbind, lapply(split(params, params$sd_level), function(d) data.frame(
+    dataset = paste0("XOR_sliding_means_data, designed pairs, S = ", d$sd_level[1]),
+    detected_default = sum(d$xor_shape_detected),
+    detected_with_occupancy = sum(d$detected_with_occupancy),
+    removed_by_occupancy = ""))),
+  do.call(rbind, lapply(split(non_designed, non_designed$kind), function(d) data.frame(
+    dataset = paste0("XOR_sliding_means_data, ", d$kind[1]),
+    detected_default = sum(d$xor_shape_detected),
+    detected_with_occupancy = sum(d$detected_with_occupancy),
+    removed_by_occupancy = "")))
+)
+write.csv(occupancy_effect, file.path(RESULTS_DIR, "occupancy_effect.csv"), row.names = FALSE)
+print(occupancy_effect)
 
 write_session_info("02_detection_example_datasets")

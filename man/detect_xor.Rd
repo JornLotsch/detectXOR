@@ -8,6 +8,7 @@ detect_xor(
   data,
   class_col = "class",
   check_tau = TRUE,
+  check_occupancy = FALSE,
   compute_axes_parallel_significance = FALSE,
   p_threshold = 0.05,
   tau_threshold = 0.3,
@@ -15,7 +16,7 @@ detect_xor(
   min_tile_share = 0.05,
   n_perm = 999,
   p_adjust_method = "maxT",
-  split_method = "quantile",
+  split_method = "range",
   split_quantiles = c(1/3, 2/3),
   max_cores = 1,
   extreme_handling = "winsorize",
@@ -34,14 +35,22 @@ detect_xor(
 \item{check_tau}{Logical. Whether to require opposite class-wise Kendall tau
 correlations for a positive XOR call (default: TRUE).}
 
+\item{check_occupancy}{Logical. Whether to require that the diagnostic tiles of
+the selected manifestation contain more observations than expected if the
+observations were spread uniformly over the plane (one-sided exact binomial
+test at \code{p_threshold}) for a positive XOR call (default: FALSE). This
+optional, stricter criterion rejects XOR-like class arrangements without
+concentrated clusters (e.g., uniformly filled quadrants), but also XOR
+patterns whose modes are only moderately separated.}
+
 \item{compute_axes_parallel_significance}{Logical. Whether to compute the four
 group-wise Wilcoxon tests along the axes of the critical tiles and require
 all of them to be significant for a positive XOR call (default: FALSE). The
 tests are not applied to pairs of binary variables.}
 
 \item{p_threshold}{Numeric. Significance level for the adjusted permutation
-p-value, the one-sided lower confidence bound of the XOR purity, and the
-Wilcoxon tests (default: 0.05).}
+p-value, the one-sided lower confidence bound of the XOR purity, the
+diagnostic-tile occupancy test, and the Wilcoxon tests (default: 0.05).}
 
 \item{tau_threshold}{Numeric. Minimum absolute class-wise Kendall tau (default: 0.3).}
 
@@ -62,10 +71,15 @@ variable pairs: "maxT" (Westfall-Young single-step max-T, controls the
 family-wise error rate; default) or any method of \code{stats::p.adjust}
 (e.g., "BH", "holm", "none").}
 
-\item{split_method}{Character. Method for splitting tiles ("quantile" or "range") (default: "quantile").}
+\item{split_method}{Character. Method for placing the tile boundaries:
+"range" (default; boundaries at fractions \code{split_quantiles} of the range
+of the preprocessed values, i.e., equal-width thirds of the winsorized range
+with the default settings) or "quantile" (boundaries at the quantiles
+\code{split_quantiles}, i.e., tertiles by default).}
 
-\item{split_quantiles}{Numeric vector of length 2. Lower and upper quantile of the
-tile boundaries for \code{split_method = "quantile"} (default: tertiles, c(1/3, 2/3)).}
+\item{split_quantiles}{Numeric vector of length 2. Positions of the lower and
+upper tile boundaries: fractions of the range for \code{split_method = "range"},
+or quantiles for \code{split_method = "quantile"} (default: c(1/3, 2/3)).}
 
 \item{max_cores}{Integer. Maximum number of cores to use for parallel processing (default: 1).}
 
@@ -82,8 +96,8 @@ winsorization or trimming (default: c(0.05, 0.95)).}
 
 \item{balance_classes}{Logical. Whether to randomly down-sample the larger class
 to the size of the smaller class before screening (default: FALSE). Recommended
-for marked class imbalance, under which the quantile-based tile boundaries can
-misrepresent rotated XOR patterns.}
+for marked class imbalance, under which rotated XOR patterns can be
+misrepresented by the tile boundaries.}
 
 \item{abs_diff_threshold}{Deprecated and ignored (used by detectXOR < 0.2.0).}
 }
@@ -97,9 +111,11 @@ List containing:
 }
 \description{
 Screens all pairs of numeric variables in a two-class data set for
-  XOR-like patterns. Each pair is partitioned into a 3 x 3 tertile grid, and
-  the class composition of the four critical tiles of the default (corner
-  tiles) and rotated (edge-center tiles) XOR manifestation is evaluated.
+  XOR-like patterns. Each pair is partitioned into a 3 x 3 grid (by default,
+  equal-width thirds of the range of the preprocessed, i.e., winsorized,
+  values), and the class composition of the four diagnostic tiles of the
+  default (corner tiles) and rotated (edge-center tiles) XOR manifestation is
+  evaluated.
 }
 \details{
 For a given XOR manifestation, the XOR rule assigns one class to two
@@ -107,23 +123,36 @@ For a given XOR manifestation, the XOR rule assigns one class to two
   The XOR purity is the balanced accuracy of this rule among the observations
   in the critical tiles, maximized over both label assignments (so that the
   result does not depend on class coding) and over the two manifestations.
-  It is 0.5 for no XOR structure and 1 for a perfect XOR pattern.
+  It is 0.5 for no XOR structure and 1 for a perfect XOR pattern. The
+  lower-bound statistic L is the one-sided \code{1 - p_threshold} lower
+  confidence bound of the purity (Agresti-Caffo adjustment); it accounts for
+  the number of observations in the diagnostic tiles. The manifestation with
+  the larger L is selected, and L is the statistic of the permutation test.
 
   A pair is called XOR-positive if all of the following hold:
   \enumerate{
-    \item the purity exceeds chance: the permutation p-value, adjusted for the
-      number of variable pairs, is below \code{p_threshold}. All pairs share
-      the same label permutations, which allows max-T adjustment;
-    \item the purity is large: its one-sided \code{1 - p_threshold} lower
-      confidence bound is at least \code{purity_threshold};
+    \item the XOR pattern exceeds chance: the class-label permutation p-value
+      of L (maximized over both manifestations), adjusted for the number of
+      variable pairs, is below \code{p_threshold}. All pairs share the same
+      label permutations, which allows max-T adjustment;
+    \item the purity is large: L is at least \code{purity_threshold};
     \item the pattern is complete: each class populates both of its expected
       tiles with at least \code{min_tile_share} of its critical-tile points;
+    \item if \code{check_occupancy}, the diagnostic tiles are over-occupied:
+      the one-sided binomial p-value of the number of observations in the
+      diagnostic tiles of the selected manifestation, against the share
+      expected for observations spread uniformly over the plane before
+      winsorization (4/9 for equal-width range partitioning without
+      winsorization; 0.49 and 0.42 for the default and rotated manifestation
+      with the default winsorization), is below \code{p_threshold}. If the area share is undefined (an interval
+      of zero width, e.g., for discrete variables with quantile boundaries at
+      observed values), the criterion is not applied;
     \item if \code{check_tau}, the class-wise Kendall tau correlations have
       opposite signs and absolute values of at least \code{tau_threshold};
     \item if \code{compute_axes_parallel_significance}, all four group-wise
       Wilcoxon tests are significant (continuous variables only).
   }
-  Criteria 4 and 5 are evaluated only for pairs meeting criteria 1 to 3.
+  Criteria 4 to 6 are evaluated only for pairs meeting criteria 1 to 3.
   Permutations are drawn from the session's random number generator; call
   \code{set.seed()} beforehand for reproducible p-values. Parallel processing
   is used when \code{max_cores > 1} and the required packages are available.

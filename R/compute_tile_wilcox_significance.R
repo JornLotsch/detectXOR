@@ -3,14 +3,14 @@
 #' @param orig_pair_list List of pairs with results$tile_pattern filled.
 #' @param class_col Character. Name of the class column.
 #' @param p_threshold Numeric. Significance threshold (default: 0.05).
-#' @param split_method Character. Tile assignment method ("quantile" or "range") (default: "quantile").
+#' @param split_method Character. Tile assignment method ("quantile" or "range") (default: "range").
 #' @return List with results$tile_wilcox_significance added for each pair.
 #' @noRd
 compute_tile_wilcox_significance_for_pairs <- function(
   orig_pair_list,
   class_col,
   p_threshold = 0.05,
-  split_method = "quantile",
+  split_method = "range",
   split_quantiles = c(1/3, 2/3)
 ) {
   for (nm in names(orig_pair_list)) {
@@ -47,7 +47,7 @@ compute_tile_wilcox_significance_for_pairs <- function(
 check_tile_groupwise_wilcox_significance <- function(
   data, var1_name, var2_name, class_name, chosen_tiles, scenario,
   p_threshold = 0.05,
-  split_method = "quantile",
+  split_method = "range",
   split_quantiles = c(1/3, 2/3)
 ) {
   # Input validation

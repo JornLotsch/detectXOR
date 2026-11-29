@@ -7,7 +7,7 @@ if (!file.exists("00_setup.R")) {
 }
 
 # Package version used for all analyses of the manuscript
-REQUIRED_DETECTXOR_VERSION <- "0.2.0"
+REQUIRED_DETECTXOR_VERSION <- "0.3.0"
 
 suppressPackageStartupMessages(library(detectXOR))
 if (packageVersion("detectXOR") < REQUIRED_DETECTXOR_VERSION) {

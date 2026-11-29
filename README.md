@@ -1,6 +1,7 @@
 # detectXOR: XOR pattern detection and visualization in R
 
-Provides tools for detecting XOR-like patterns in variable pairs. Includes visualizations for pattern exploration.
+Provides tools for detecting XOR-like patterns in variable pairs of two-class data. Includes visualizations for pattern exploration.
+The repository accompanies the publication cited [below](#citation); the method is described there in detail.
 
 ## Overview
 
@@ -15,8 +16,15 @@ Traditional feature selection methods often miss complex non-linear relationship
 🔬 **Robust statistics** - Winsorization and scaling options for outlier handling  
 🎯 **Specificity** - Distinguishes XOR patterns from other interactions (e.g., AND) and from main effects  
 
-### What is new in version 0.2.0
-The decision rule was revised: XOR patterns are now identified by the XOR purity with a permutation test and
+### What is new in version 0.3.0
+The tile boundaries are by default placed at equal-width thirds of the winsorized range (previously:
+tertiles, still available with `split_method = "quantile"`). The XOR manifestation is selected, and the
+permutation test is performed, with the lower confidence bound of the XOR purity, which accounts for the
+number of observations in the diagnostic tiles. An optional diagnostic-tile occupancy criterion
+(`check_occupancy`) requires the observations to be concentrated in the diagnostic tiles.
+
+### What was new in version 0.2.0
+The decision rule was revised: XOR patterns are identified by the XOR purity with a permutation test and
 multiple-testing control, a confidence-bound criterion for the strength of the pattern, and a completeness
 criterion, replacing the chi-square comparison of version 0.1.0. Several bugs were fixed (e.g., detection no
 longer depends on class coding, and class columns can have any name). See [NEWS.md](NEWS.md) for details.
@@ -27,16 +35,16 @@ The R library can be found on The Comprehensive R Archive Network at
 https://cran.r-project.org/package=detectXOR
 
 
-Install the library from CRAN:
+Install the library from CRAN (version 0.1.0 at the time of writing; version 0.3.0 will be submitted):
 ```r
 # Install detectXOR
 install.packages("detectXOR")
 ```
 
-Version 0.2.0 can also be installed from GitHub (release tag `v0.2.0`):
+The current version 0.3.0 can be installed from GitHub (release tag `v0.3.0`):
 ```r
 # install.packages("remotes")
-remotes::install_github("JornLotsch/detectXOR@v0.2.0")
+remotes::install_github("JornLotsch/detectXOR@v0.3.0")
 ```
 ### Dependencies
 The package requires R ≥ 3.5.0 and depends on:
@@ -88,15 +96,16 @@ results <- detect_xor(
 | `data` | data.frame | _required_ | Input dataset with variables and class column |
 | `class_col` | character | `"class"` | Name of the class/target variable column |
 | `check_tau` | logical | `TRUE` | Require opposite class-wise Kendall τ correlations |
+| `check_occupancy` | logical | `FALSE` | Optional stricter criterion: require the diagnostic tiles to contain more observations than expected for observations spread uniformly over the plane (one-sided binomial test). Rejects XOR-like arrangements without concentrated clusters (e.g., filled quadrants), but also XOR patterns with only moderately separated modes |
 | `compute_axes_parallel_significance` | logical | `FALSE` | Require all four group-wise Wilcoxon tests to be significant (continuous variables only) |
-| `p_threshold` | numeric | `0.05` | Significance level for the adjusted permutation p-value, the purity confidence bound and the Wilcoxon tests |
+| `p_threshold` | numeric | `0.05` | Significance level for the adjusted permutation p-value, the purity confidence bound, the occupancy test and the Wilcoxon tests |
 | `tau_threshold` | numeric | `0.3` | Minimum absolute class-wise τ |
 | `purity_threshold` | numeric | `0.8` | Minimum XOR purity that the one-sided lower confidence bound must reach |
 | `min_tile_share` | numeric | `0.05` | Minimum share of a class' critical-tile points in each of its two expected tiles |
 | `n_perm` | integer | `999` | Number of class-label permutations |
 | `p_adjust_method` | character | `"maxT"` | Multiple-testing adjustment across pairs: `"maxT"` (Westfall-Young, FWER) or any `p.adjust` method, e.g. `"BH"` |
-| `split_method` | character | `"quantile"` | Tile splitting method: `"quantile"` or `"range"` (equal-width thirds) |
-| `split_quantiles` | numeric vector | `c(1/3, 2/3)` | Quantiles of the tile boundaries for `split_method = "quantile"` |
+| `split_method` | character | `"range"` | Tile boundaries: `"range"` (fractions of the range of the preprocessed, by default winsorized, values) or `"quantile"` |
+| `split_quantiles` | numeric vector | `c(1/3, 2/3)` | Positions of the tile boundaries: range fractions (`"range"`) or quantiles (`"quantile"`) |
 | `max_cores` | integer | `1` | Maximum cores for parallel processing |
 | `extreme_handling` | character | `"winsorize"` | Outlier handling: `"winsorize"`, `"trim"` (synonym `"remove"`), or `"none"` |
 | `winsor_limits` | numeric vector | `c(0.05, 0.95)` | Winsorization or trimming quantiles |
@@ -121,6 +130,8 @@ The `detect_xor()` function returns a list with three components:
 | `coverage_ok` | Logical: each class populates both of its expected tiles |
 | `p_value`, `p_adjusted` | Permutation p-value and its multiplicity-adjusted value |
 | `tau_class1`, `tau_class2` | Class-wise Kendall τ (with p-values), computed for pairs meeting the tile criteria |
+| `occupancy_share`, `occupancy_expected`, `occupancy_p_value` | Share of observations in the diagnostic tiles of the candidate manifestation, its expected share under uniform spread, and the one-sided binomial p-value; computed for pairs meeting the tile criteria if `check_occupancy = TRUE` |
+| `occupancy_ok` | Logical: occupancy criterion met (NA if not evaluated or undefined) |
 | `is_strong_reverse_correlated` | Logical: τ criterion met |
 | `axis_tests_passed` | Logical: group-wise Wilcoxon criterion met (NA if not computed or binary) |
 | `interpretation` | Text summary including unmet criteria |
@@ -136,7 +147,7 @@ tile shares, class-wise τ, and the Wilcoxon test results.
 | Function | Description | Key Parameters |
 | --- | --- | --- |
 | `generate_spaghetti_plot_from_results()` | Creates connected line plots showing variable trajectories for XOR-detected pairs | `results`, `data`, `class_col`, `scale_data = TRUE` |
-| `generate_xy_plot_from_results()` | Generates scatter plots with decision boundary lines for detected XOR patterns | `results`, `data`, `class_col`, `scale_data = TRUE`, `quantile_lines = c(1/3, 2/3)`, `line_method = "quantile"` |
+| `generate_xy_plot_from_results()` | Generates scatter plots with decision boundary lines for detected XOR patterns | `results`, `data`, `class_col`, `scale_data = TRUE`, `quantile_lines = c(1/3, 2/3)`, `line_method = "range"` |
 
 Both functions return ggplot objects that can be displayed or saved manually.
 
@@ -176,15 +187,17 @@ The report will be automatically opened in the system standard web browser.
 ## Methodology
 ### XOR detection pipeline
 1. **Pairwise dataset creation** - Extract all variable pairs with preprocessing
-2. **Tile partition** - Divide each variable pair's plane into 3×3 tiles at the tertiles. The four corner tiles define the default XOR manifestation, the four edge-center tiles the rotated (45°) manifestation
-3. **XOR purity** - Balanced accuracy of the XOR rule among the observations in the critical tiles, maximized over both class-label assignments and both manifestations
-4. **Permutation test** - Class labels are permuted (shared permutations across all pairs) to obtain p-values, adjusted for the number of pairs by the Westfall-Young max-T procedure
+2. **Tile partition** - Divide each variable pair's plane into 3×3 tiles at equal-width thirds of the winsorized range (or at the tertiles with `split_method = "quantile"`). The four corner tiles are the diagnostic tiles of the default XOR manifestation, the four edge-center tiles those of the rotated (45°) manifestation
+3. **XOR purity** - Balanced accuracy of the XOR rule among the observations in the diagnostic tiles, for the better class-label assignment; its lower confidence bound L accounts for the number of observations and selects the manifestation
+4. **Permutation test** - Class labels are permuted (shared permutations across all pairs) to obtain p-values of L, adjusted for the number of pairs by the Westfall-Young max-T procedure
 5. **Strength and completeness** - The lower confidence bound of the purity must reach `purity_threshold`, and each class must populate both of its expected tiles
 6. **Correlation analysis** - Class-wise Kendall τ must be of opposite sign and sufficient magnitude
-7. **Optional axis tests** - Group-wise Wilcoxon tests along the tile axes
+7. **Optional diagnostic-tile occupancy** - The diagnostic tiles of the candidate manifestation must contain more observations than expected for observations spread uniformly over the plane before winsorization (4/9 for equal-width thirds without winsorization)
+8. **Optional axis tests** - Group-wise Wilcoxon tests along the tile axes
 
 ### Statistical tests
-- **Permutation test**: Tests whether the XOR purity exceeds what is expected without association between the variable pair and the class
+- **Permutation test**: Tests whether the lower confidence bound of the XOR purity exceeds what is expected without association between the variable pair and the class
+- **Binomial test** (optional): Tests whether the diagnostic tiles are more densely occupied than the rest of the plane
 - **Kendall τ**: Measures monotonic correlation within each class separately
 - **Wilcoxon rank sum** (optional): Evaluates group differences along variable axes
 
@@ -217,7 +230,7 @@ detectXOR/
 The folder [`analyses`](analyses) contains the R scripts that generate all data sets, tables and figures
 of the publication, including the simulation study, the sensitivity analysis, the comparison with other
 interaction-detection methods, the machine-learning benchmark, and the real-data analyses. All analyses
-were performed with the release tagged `v0.2.0`. See [analyses/README.md](analyses/README.md) for the order
+were performed with the release tagged `v0.3.0`. See [analyses/README.md](analyses/README.md) for the order
 of execution and the outputs.
 
 ## License
@@ -226,4 +239,4 @@ This project is licensed under the GNU General Public License v3.0 (GPL-3.0)
 
 ## Citation
 
-Lötsch, J, Kringel D & Ultsch A. Generalized XOR patterns reveal accurate predictors without statistical significance. [in revision]
+Lötsch J, Kringel D, Himmelspach A, Ultsch A. Detecting generalized XOR patterns in variable pairs of two-class data. Submitted.

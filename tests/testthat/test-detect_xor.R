@@ -159,3 +159,39 @@ test_that("class balancing restores detection of rotated XOR under imbalance", {
   expect_equal(detected_pairs(result), "X||Y")
   expect_true(result$settings$balance_classes)
 })
+
+test_that("the occupancy criterion enters the decision when requested", {
+  set.seed(17)
+  result <- run_xor(XOR_data, check_occupancy = TRUE)
+  df <- result$results_df
+  expect_true(df["Variable_C||Variable_D", "occupancy_ok"])
+  expect_equal(df["Variable_C||Variable_D", "occupancy_expected"], 0.49)
+  expect_true(all(is.na(df$occupancy_ok[!df$xor_shape_detected])))
+
+  pair_list <- result$pair_list
+  pair_list[["Variable_C||Variable_D"]]$results$tile_pattern$occupancy_ok <- FALSE
+  expect_false(create_results_df(pair_list, result$settings)["Variable_C||Variable_D", "xor_shape_detected"])
+
+  set.seed(17)
+  off <- run_xor(XOR_data)$results_df
+  expect_true(all(is.na(off$occupancy_ok)))
+  expect_error(run_xor(XOR_data, check_occupancy = NA))
+})
+
+test_that("quantile partitioning remains available", {
+  set.seed(18)
+  result <- run_xor(XOR_data, split_method = "quantile")
+  expect_equal(detected_pairs(result), "Variable_C||Variable_D")
+  expect_equal(result$settings$split_method, "quantile")
+})
+
+test_that("the calibrated occupancy test rejects a filled XOR arrangement", {
+  set.seed(19)
+  n <- 1000
+  x <- stats::runif(n)
+  y <- stats::runif(n)
+  data <- data.frame(X = x, Y = y, Z = stats::runif(n), class = ifelse(xor(x > 0.5, y > 0.5), 2, 1))
+  expect_equal(detected_pairs(run_xor(data, check_occupancy = FALSE)), "X||Y")
+  set.seed(19)
+  expect_length(detected_pairs(run_xor(data, check_occupancy = TRUE)), 0)
+})

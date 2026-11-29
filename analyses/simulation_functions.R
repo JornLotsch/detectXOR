@@ -68,6 +68,19 @@ simulate_dataset <- function(scenario, n, distribution = "normal", prop_class1 =
     # Label noise: a share of the cases receives the wrong class
     flip <- stats::runif(n) < noise_rate
     cls[flip] <- 3 - cls[flip]
+  } else if (scenario == "xor_overlap") {
+    # XOR pattern with overlapping modes (2 instead of 3 SD apart); used in the
+    # sensitivity analysis only
+    s <- xor_states(cls)
+    x <- make_variable(s$a, distribution, 2)
+    y <- make_variable(s$b, distribution, 2)
+  } else if (scenario == "xor_filled") {
+    # XOR class arrangement without concentration: X and Y uniform on the whole
+    # range, class by XOR of the halves, so that the quadrants are filled and
+    # there is no gap between them; used in the sensitivity analysis only
+    x <- stats::runif(n)
+    y <- stats::runif(n)
+    cls <- ifelse(xor(x > 0.5, y > 0.5), 2, 1)
   } else if (scenario == "incomplete_xor") {
     # XOR pattern with one empty quadrant: class 2 only in (0, 1)
     s <- xor_states(cls)

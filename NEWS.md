@@ -1,3 +1,36 @@
+# detectXOR 0.3.0
+
+## Changes to the detection rule
+
+* The tile boundaries are now placed by default at equal-width thirds of the
+  range of the preprocessed (by default winsorized at the 5th and 95th
+  percentiles) values (`split_method = "range"`); tertiles remain available
+  with `split_method = "quantile"`. `split_quantiles` now also sets the
+  positions of range-based boundaries (fractions of the range).
+* The XOR manifestation (default, rotated) is selected by the one-sided lower
+  confidence bound L of the XOR purity instead of the purity itself, and L is
+  the statistic of the class-label permutation test and of the max-T
+  adjustment. L accounts for the number of observations in the diagnostic
+  tiles. With range-based boundaries, the diagnostic tiles of one manifestation
+  can contain very few observations, for which chance purities of 1 would
+  otherwise dominate the permutation null distribution of the max-T procedure.
+* New optional criterion `check_occupancy` (default FALSE): the diagnostic tiles
+  of the selected manifestation must contain more observations than expected
+  for observations spread uniformly over the plane before winsorization
+  (one-sided exact binomial test at `p_threshold`). It rejects XOR-like class
+  arrangements without concentrated clusters (e.g., uniformly filled
+  quadrants), but also XOR patterns with only moderately separated modes.
+* New columns in the results table: `occupancy_share`, `occupancy_expected`,
+  `occupancy_p_value`, `occupancy_ok`.
+
+## Other
+
+* The range-based reference lines of `generate_xy_plot_from_results()` and the
+  reports are placed relative to the 5th-95th percentile range, matching the
+  default tile boundaries, and `line_method = "range"` is the new default.
+* Invalid `split_quantiles` in range-based splitting fall back to c(1/3, 2/3)
+  with a warning.
+
 # detectXOR 0.2.0
 
 ## Changes to the detection rule

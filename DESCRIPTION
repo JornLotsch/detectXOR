@@ -1,6 +1,6 @@
 Package: detectXOR
 Title: XOR Pattern Detection and Visualization
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(person(given = "Jorn", family = "Lotsch",
                     role = c("aut", "cre"),
                     email = "j.lotsch@em.uni-frankfurt.de",

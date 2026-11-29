@@ -1,9 +1,12 @@
 ^\.github
+^\.git
 ^docs
 ^examples
 ^data-raw
 ^analyses
 ^issues
+^output
+^spaghetti_plots
 ^\.idea
 ^.*\.Rproj$
 ^\.Rproj\.user$

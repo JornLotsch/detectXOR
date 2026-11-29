@@ -4,152 +4,223 @@
 "nonmonotone_single","Minimum tile share rho","0",0,200,0,0,0.0188453263772666
 "null","Minimum tile share rho","0",0,200,0,0,0.0188453263772666
 "xor","Minimum tile share rho","0",200,200,1,0.981154673622733,1
-"xor_noise_20","Minimum tile share rho","0",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_filled","Minimum tile share rho","0",200,200,1,0.981154673622733,1
+"xor_noise_20","Minimum tile share rho","0",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Minimum tile share rho","0",164,200,0.82,0.760885249712751,0.867053741405798
 "xor_rotated","Minimum tile share rho","0",200,200,1,0.981154673622733,1
 "and_interaction","Minimum tile share rho","0.025",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum tile share rho","0.025",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum tile share rho","0.025",0,200,0,0,0.0188453263772666
 "null","Minimum tile share rho","0.025",0,200,0,0,0.0188453263772666
 "xor","Minimum tile share rho","0.025",200,200,1,0.981154673622733,1
-"xor_noise_20","Minimum tile share rho","0.025",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_filled","Minimum tile share rho","0.025",200,200,1,0.981154673622733,1
+"xor_noise_20","Minimum tile share rho","0.025",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Minimum tile share rho","0.025",164,200,0.82,0.760885249712751,0.867053741405798
 "xor_rotated","Minimum tile share rho","0.025",200,200,1,0.981154673622733,1
 "and_interaction","Minimum tile share rho","0.05",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum tile share rho","0.05",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum tile share rho","0.05",0,200,0,0,0.0188453263772666
 "null","Minimum tile share rho","0.05",0,200,0,0,0.0188453263772666
 "xor","Minimum tile share rho","0.05",200,200,1,0.981154673622733,1
-"xor_noise_20","Minimum tile share rho","0.05",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_filled","Minimum tile share rho","0.05",200,200,1,0.981154673622733,1
+"xor_noise_20","Minimum tile share rho","0.05",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Minimum tile share rho","0.05",164,200,0.82,0.760885249712751,0.867053741405798
 "xor_rotated","Minimum tile share rho","0.05",200,200,1,0.981154673622733,1
 "and_interaction","Kendall's tau threshold","0.1",0,200,0,0,0.0188453263772666
 "incomplete_xor","Kendall's tau threshold","0.1",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Kendall's tau threshold","0.1",3,200,0.015,0.00511423779325831,0.0431657287926903
 "null","Kendall's tau threshold","0.1",0,200,0,0,0.0188453263772666
 "xor","Kendall's tau threshold","0.1",200,200,1,0.981154673622733,1
-"xor_noise_20","Kendall's tau threshold","0.1",5,200,0.025,0.0107247196517613,0.057178340406642
+"xor_filled","Kendall's tau threshold","0.1",200,200,1,0.981154673622733,1
+"xor_noise_20","Kendall's tau threshold","0.1",2,200,0.01,0.00274665813354444,0.0357217617161768
+"xor_overlap","Kendall's tau threshold","0.1",173,200,0.865,0.810708616292474,0.905534295452121
 "xor_rotated","Kendall's tau threshold","0.1",200,200,1,0.981154673622733,1
 "and_interaction","Minimum tile share rho","0.1",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum tile share rho","0.1",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum tile share rho","0.1",0,200,0,0,0.0188453263772666
 "null","Minimum tile share rho","0.1",0,200,0,0,0.0188453263772666
 "xor","Minimum tile share rho","0.1",200,200,1,0.981154673622733,1
-"xor_noise_20","Minimum tile share rho","0.1",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_filled","Minimum tile share rho","0.1",200,200,1,0.981154673622733,1
+"xor_noise_20","Minimum tile share rho","0.1",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Minimum tile share rho","0.1",164,200,0.82,0.760885249712751,0.867053741405798
 "xor_rotated","Minimum tile share rho","0.1",200,200,1,0.981154673622733,1
 "and_interaction","Kendall's tau threshold","0.2",0,200,0,0,0.0188453263772666
 "incomplete_xor","Kendall's tau threshold","0.2",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Kendall's tau threshold","0.2",0,200,0,0,0.0188453263772666
 "null","Kendall's tau threshold","0.2",0,200,0,0,0.0188453263772666
 "xor","Kendall's tau threshold","0.2",200,200,1,0.981154673622733,1
-"xor_noise_20","Kendall's tau threshold","0.2",5,200,0.025,0.0107247196517613,0.057178340406642
+"xor_filled","Kendall's tau threshold","0.2",200,200,1,0.981154673622733,1
+"xor_noise_20","Kendall's tau threshold","0.2",2,200,0.01,0.00274665813354444,0.0357217617161768
+"xor_overlap","Kendall's tau threshold","0.2",173,200,0.865,0.810708616292474,0.905534295452121
 "xor_rotated","Kendall's tau threshold","0.2",200,200,1,0.981154673622733,1
 "and_interaction","Minimum tile share rho","0.2",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum tile share rho","0.2",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum tile share rho","0.2",0,200,0,0,0.0188453263772666
 "null","Minimum tile share rho","0.2",0,200,0,0,0.0188453263772666
 "xor","Minimum tile share rho","0.2",200,200,1,0.981154673622733,1
-"xor_noise_20","Minimum tile share rho","0.2",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_filled","Minimum tile share rho","0.2",200,200,1,0.981154673622733,1
+"xor_noise_20","Minimum tile share rho","0.2",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Minimum tile share rho","0.2",164,200,0.82,0.760885249712751,0.867053741405798
 "xor_rotated","Minimum tile share rho","0.2",200,200,1,0.981154673622733,1
-"and_interaction","Tile boundaries (quantiles)","0.25/0.75",0,200,0,0,0.0188453263772666
-"incomplete_xor","Tile boundaries (quantiles)","0.25/0.75",0,200,0,0,0.0188453263772666
-"nonmonotone_single","Tile boundaries (quantiles)","0.25/0.75",0,200,0,0,0.0188453263772666
-"null","Tile boundaries (quantiles)","0.25/0.75",0,200,0,0,0.0188453263772666
-"xor","Tile boundaries (quantiles)","0.25/0.75",200,200,1,0.981154673622733,1
-"xor_noise_20","Tile boundaries (quantiles)","0.25/0.75",2,200,0.01,0.00274665813354444,0.0357217617161768
-"xor_rotated","Tile boundaries (quantiles)","0.25/0.75",200,200,1,0.981154673622733,1
 "and_interaction","Kendall's tau threshold","0.3",0,200,0,0,0.0188453263772666
 "incomplete_xor","Kendall's tau threshold","0.3",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Kendall's tau threshold","0.3",0,200,0,0,0.0188453263772666
 "null","Kendall's tau threshold","0.3",0,200,0,0,0.0188453263772666
 "xor","Kendall's tau threshold","0.3",200,200,1,0.981154673622733,1
-"xor_noise_20","Kendall's tau threshold","0.3",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_filled","Kendall's tau threshold","0.3",200,200,1,0.981154673622733,1
+"xor_noise_20","Kendall's tau threshold","0.3",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Kendall's tau threshold","0.3",164,200,0.82,0.760885249712751,0.867053741405798
 "xor_rotated","Kendall's tau threshold","0.3",200,200,1,0.981154673622733,1
 "and_interaction","Minimum tile share rho","0.3",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum tile share rho","0.3",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum tile share rho","0.3",0,200,0,0,0.0188453263772666
 "null","Minimum tile share rho","0.3",0,200,0,0,0.0188453263772666
 "xor","Minimum tile share rho","0.3",200,200,1,0.981154673622733,1
-"xor_noise_20","Minimum tile share rho","0.3",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_filled","Minimum tile share rho","0.3",200,200,1,0.981154673622733,1
+"xor_noise_20","Minimum tile share rho","0.3",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Minimum tile share rho","0.3",164,200,0.82,0.760885249712751,0.867053741405798
 "xor_rotated","Minimum tile share rho","0.3",200,200,1,0.981154673622733,1
-"and_interaction","Tile boundaries (quantiles)","0.33/0.67",0,200,0,0,0.0188453263772666
-"incomplete_xor","Tile boundaries (quantiles)","0.33/0.67",0,200,0,0,0.0188453263772666
-"nonmonotone_single","Tile boundaries (quantiles)","0.33/0.67",0,200,0,0,0.0188453263772666
-"null","Tile boundaries (quantiles)","0.33/0.67",0,200,0,0,0.0188453263772666
-"xor","Tile boundaries (quantiles)","0.33/0.67",200,200,1,0.981154673622733,1
-"xor_noise_20","Tile boundaries (quantiles)","0.33/0.67",4,200,0.02,0.00780442641634947,0.0502870869058264
-"xor_rotated","Tile boundaries (quantiles)","0.33/0.67",200,200,1,0.981154673622733,1
 "and_interaction","Kendall's tau threshold","0.4",0,200,0,0,0.0188453263772666
 "incomplete_xor","Kendall's tau threshold","0.4",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Kendall's tau threshold","0.4",0,200,0,0,0.0188453263772666
 "null","Kendall's tau threshold","0.4",0,200,0,0,0.0188453263772666
 "xor","Kendall's tau threshold","0.4",199,200,0.995,0.972226295602107,0.999116831284399
+"xor_filled","Kendall's tau threshold","0.4",200,200,1,0.981154673622733,1
 "xor_noise_20","Kendall's tau threshold","0.4",0,200,0,0,0.0188453263772666
+"xor_overlap","Kendall's tau threshold","0.4",4,200,0.02,0.00780442641634947,0.0502870869058264
 "xor_rotated","Kendall's tau threshold","0.4",59,200,0.295,0.236139438568492,0.361587145246188
-"and_interaction","Tile boundaries (quantiles)","0.4/0.6",0,200,0,0,0.0188453263772666
-"incomplete_xor","Tile boundaries (quantiles)","0.4/0.6",0,200,0,0,0.0188453263772666
-"nonmonotone_single","Tile boundaries (quantiles)","0.4/0.6",0,200,0,0,0.0188453263772666
-"null","Tile boundaries (quantiles)","0.4/0.6",0,200,0,0,0.0188453263772666
-"xor","Tile boundaries (quantiles)","0.4/0.6",200,200,1,0.981154673622733,1
-"xor_noise_20","Tile boundaries (quantiles)","0.4/0.6",1,200,0.005,0.000883168715600976,0.0277737043978929
-"xor_rotated","Tile boundaries (quantiles)","0.4/0.6",198,200,0.99,0.964278238283823,0.997253341866456
 "and_interaction","Kendall's tau threshold","0.5",0,200,0,0,0.0188453263772666
 "incomplete_xor","Kendall's tau threshold","0.5",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Kendall's tau threshold","0.5",0,200,0,0,0.0188453263772666
 "null","Kendall's tau threshold","0.5",0,200,0,0,0.0188453263772666
 "xor","Kendall's tau threshold","0.5",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_filled","Kendall's tau threshold","0.5",51,200,0.255,0.199604951720314,0.319629258204547
 "xor_noise_20","Kendall's tau threshold","0.5",0,200,0,0,0.0188453263772666
+"xor_overlap","Kendall's tau threshold","0.5",0,200,0,0,0.0188453263772666
 "xor_rotated","Kendall's tau threshold","0.5",0,200,0,0,0.0188453263772666
 "and_interaction","Minimum purity s0","0.6",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum purity s0","0.6",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum purity s0","0.6",0,200,0,0,0.0188453263772666
 "null","Minimum purity s0","0.6",0,200,0,0,0.0188453263772666
 "xor","Minimum purity s0","0.6",200,200,1,0.981154673622733,1
+"xor_filled","Minimum purity s0","0.6",200,200,1,0.981154673622733,1
 "xor_noise_20","Minimum purity s0","0.6",28,200,0.14,0.0986698263345564,0.194898808657076
+"xor_overlap","Minimum purity s0","0.6",178,200,0.89,0.839073090026985,0.926227555398747
 "xor_rotated","Minimum purity s0","0.6",200,200,1,0.981154673622733,1
 "and_interaction","Minimum purity s0","0.7",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum purity s0","0.7",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum purity s0","0.7",0,200,0,0,0.0188453263772666
 "null","Minimum purity s0","0.7",0,200,0,0,0.0188453263772666
 "xor","Minimum purity s0","0.7",200,200,1,0.981154673622733,1
+"xor_filled","Minimum purity s0","0.7",200,200,1,0.981154673622733,1
 "xor_noise_20","Minimum purity s0","0.7",28,200,0.14,0.0986698263345564,0.194898808657076
+"xor_overlap","Minimum purity s0","0.7",178,200,0.89,0.839073090026985,0.926227555398747
 "xor_rotated","Minimum purity s0","0.7",200,200,1,0.981154673622733,1
 "and_interaction","Minimum purity s0","0.75",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum purity s0","0.75",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum purity s0","0.75",0,200,0,0,0.0188453263772666
 "null","Minimum purity s0","0.75",0,200,0,0,0.0188453263772666
 "xor","Minimum purity s0","0.75",200,200,1,0.981154673622733,1
-"xor_noise_20","Minimum purity s0","0.75",22,200,0.11,0.073772444601253,0.160926909973015
+"xor_filled","Minimum purity s0","0.75",200,200,1,0.981154673622733,1
+"xor_noise_20","Minimum purity s0","0.75",20,200,0.1,0.0656704486690959,0.149405812432717
+"xor_overlap","Minimum purity s0","0.75",177,200,0.885,0.833352831015124,0.92213626767438
 "xor_rotated","Minimum purity s0","0.75",200,200,1,0.981154673622733,1
 "and_interaction","Minimum purity s0","0.8",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum purity s0","0.8",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum purity s0","0.8",0,200,0,0,0.0188453263772666
 "null","Minimum purity s0","0.8",0,200,0,0,0.0188453263772666
 "xor","Minimum purity s0","0.8",200,200,1,0.981154673622733,1
-"xor_noise_20","Minimum purity s0","0.8",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_filled","Minimum purity s0","0.8",200,200,1,0.981154673622733,1
+"xor_noise_20","Minimum purity s0","0.8",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Minimum purity s0","0.8",164,200,0.82,0.760885249712751,0.867053741405798
 "xor_rotated","Minimum purity s0","0.8",200,200,1,0.981154673622733,1
 "and_interaction","Minimum purity s0","0.85",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum purity s0","0.85",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum purity s0","0.85",0,200,0,0,0.0188453263772666
 "null","Minimum purity s0","0.85",0,200,0,0,0.0188453263772666
 "xor","Minimum purity s0","0.85",200,200,1,0.981154673622733,1
+"xor_filled","Minimum purity s0","0.85",200,200,1,0.981154673622733,1
 "xor_noise_20","Minimum purity s0","0.85",0,200,0,0,0.0188453263772666
-"xor_rotated","Minimum purity s0","0.85",197,200,0.985,0.95683427120731,0.994885762206742
+"xor_overlap","Minimum purity s0","0.85",63,200,0.315,0.254623209902285,0.382349560857304
+"xor_rotated","Minimum purity s0","0.85",199,200,0.995,0.972226295602107,0.999116831284399
 "and_interaction","Minimum purity s0","0.9",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum purity s0","0.9",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum purity s0","0.9",0,200,0,0,0.0188453263772666
 "null","Minimum purity s0","0.9",0,200,0,0,0.0188453263772666
 "xor","Minimum purity s0","0.9",200,200,1,0.981154673622733,1
+"xor_filled","Minimum purity s0","0.9",200,200,1,0.981154673622733,1
 "xor_noise_20","Minimum purity s0","0.9",0,200,0,0,0.0188453263772666
-"xor_rotated","Minimum purity s0","0.9",72,200,0.36,0.296691973045665,0.428584718339969
+"xor_overlap","Minimum purity s0","0.9",2,200,0.01,0.00274665813354444,0.0357217617161768
+"xor_rotated","Minimum purity s0","0.9",96,200,0.48,0.411791663783233,0.548962149271858
 "and_interaction","Minimum purity s0","0.95",0,200,0,0,0.0188453263772666
 "incomplete_xor","Minimum purity s0","0.95",0,200,0,0,0.0188453263772666
 "nonmonotone_single","Minimum purity s0","0.95",0,200,0,0,0.0188453263772666
 "null","Minimum purity s0","0.95",0,200,0,0,0.0188453263772666
-"xor","Minimum purity s0","0.95",129,200,0.645,0.576521130754904,0.708013724595688
+"xor","Minimum purity s0","0.95",100,200,0.5,0.431360859603892,0.568639140396108
+"xor_filled","Minimum purity s0","0.95",200,200,1,0.981154673622733,1
 "xor_noise_20","Minimum purity s0","0.95",0,200,0,0,0.0188453263772666
+"xor_overlap","Minimum purity s0","0.95",0,200,0,0,0.0188453263772666
 "xor_rotated","Minimum purity s0","0.95",0,200,0,0,0.0188453263772666
-"and_interaction","Kendall's tau threshold","no tau criterion",0,200,0,0,0.0188453263772666
-"incomplete_xor","Kendall's tau threshold","no tau criterion",0,200,0,0,0.0188453263772666
-"nonmonotone_single","Kendall's tau threshold","no tau criterion",3,200,0.015,0.00511423779325831,0.0431657287926903
-"null","Kendall's tau threshold","no tau criterion",0,200,0,0,0.0188453263772666
-"xor","Kendall's tau threshold","no tau criterion",200,200,1,0.981154673622733,1
-"xor_noise_20","Kendall's tau threshold","no tau criterion",5,200,0.025,0.0107247196517613,0.057178340406642
-"xor_rotated","Kendall's tau threshold","no tau criterion",200,200,1,0.981154673622733,1
+"and_interaction","Filters","none (tile criteria only)",0,200,0,0,0.0188453263772666
+"incomplete_xor","Filters","none (tile criteria only)",0,200,0,0,0.0188453263772666
+"nonmonotone_single","Filters","none (tile criteria only)",3,200,0.015,0.00511423779325831,0.0431657287926903
+"null","Filters","none (tile criteria only)",0,200,0,0,0.0188453263772666
+"xor","Filters","none (tile criteria only)",200,200,1,0.981154673622733,1
+"xor_filled","Filters","none (tile criteria only)",200,200,1,0.981154673622733,1
+"xor_noise_20","Filters","none (tile criteria only)",2,200,0.01,0.00274665813354444,0.0357217617161768
+"xor_overlap","Filters","none (tile criteria only)",173,200,0.865,0.810708616292474,0.905534295452121
+"xor_rotated","Filters","none (tile criteria only)",200,200,1,0.981154673622733,1
+"and_interaction","Tile boundaries","range 0.25/0.75",0,200,0,0,0.0188453263772666
+"incomplete_xor","Tile boundaries","range 0.25/0.75",0,200,0,0,0.0188453263772666
+"nonmonotone_single","Tile boundaries","range 0.25/0.75",0,200,0,0,0.0188453263772666
+"null","Tile boundaries","range 0.25/0.75",0,200,0,0,0.0188453263772666
+"xor","Tile boundaries","range 0.25/0.75",200,200,1,0.981154673622733,1
+"xor_filled","Tile boundaries","range 0.25/0.75",200,200,1,0.981154673622733,1
+"xor_noise_20","Tile boundaries","range 0.25/0.75",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_overlap","Tile boundaries","range 0.25/0.75",177,200,0.885,0.833352831015124,0.92213626767438
+"xor_rotated","Tile boundaries","range 0.25/0.75",200,200,1,0.981154673622733,1
+"and_interaction","Tile boundaries","range 0.33/0.67",0,200,0,0,0.0188453263772666
+"incomplete_xor","Tile boundaries","range 0.33/0.67",0,200,0,0,0.0188453263772666
+"nonmonotone_single","Tile boundaries","range 0.33/0.67",0,200,0,0,0.0188453263772666
+"null","Tile boundaries","range 0.33/0.67",0,200,0,0,0.0188453263772666
+"xor","Tile boundaries","range 0.33/0.67",200,200,1,0.981154673622733,1
+"xor_filled","Tile boundaries","range 0.33/0.67",200,200,1,0.981154673622733,1
+"xor_noise_20","Tile boundaries","range 0.33/0.67",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Tile boundaries","range 0.33/0.67",164,200,0.82,0.760885249712751,0.867053741405798
+"xor_rotated","Tile boundaries","range 0.33/0.67",200,200,1,0.981154673622733,1
+"and_interaction","Tile boundaries","range 0.4/0.6",0,200,0,0,0.0188453263772666
+"incomplete_xor","Tile boundaries","range 0.4/0.6",0,200,0,0,0.0188453263772666
+"nonmonotone_single","Tile boundaries","range 0.4/0.6",0,200,0,0,0.0188453263772666
+"null","Tile boundaries","range 0.4/0.6",0,200,0,0,0.0188453263772666
+"xor","Tile boundaries","range 0.4/0.6",200,200,1,0.981154673622733,1
+"xor_filled","Tile boundaries","range 0.4/0.6",200,200,1,0.981154673622733,1
+"xor_noise_20","Tile boundaries","range 0.4/0.6",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Tile boundaries","range 0.4/0.6",53,200,0.265,0.208681541471091,0.330175761926224
+"xor_rotated","Tile boundaries","range 0.4/0.6",200,200,1,0.981154673622733,1
+"and_interaction","Filters","tau",0,200,0,0,0.0188453263772666
+"incomplete_xor","Filters","tau",0,200,0,0,0.0188453263772666
+"nonmonotone_single","Filters","tau",0,200,0,0,0.0188453263772666
+"null","Filters","tau",0,200,0,0,0.0188453263772666
+"xor","Filters","tau",200,200,1,0.981154673622733,1
+"xor_filled","Filters","tau",200,200,1,0.981154673622733,1
+"xor_noise_20","Filters","tau",1,200,0.005,0.000883168715600976,0.0277737043978929
+"xor_overlap","Filters","tau",164,200,0.82,0.760885249712751,0.867053741405798
+"xor_rotated","Filters","tau",200,200,1,0.981154673622733,1
+"and_interaction","Filters","tau and occupancy",0,200,0,0,0.0188453263772666
+"incomplete_xor","Filters","tau and occupancy",0,200,0,0,0.0188453263772666
+"nonmonotone_single","Filters","tau and occupancy",0,200,0,0,0.0188453263772666
+"null","Filters","tau and occupancy",0,200,0,0,0.0188453263772666
+"xor","Filters","tau and occupancy",89,200,0.445,0.377806010029534,0.514266975871966
+"xor_filled","Filters","tau and occupancy",14,200,0.07,0.0421521718283428,0.114054808856106
+"xor_noise_20","Filters","tau and occupancy",0,200,0,0,0.0188453263772666
+"xor_overlap","Filters","tau and occupancy",0,200,0,0,0.0188453263772666
+"xor_rotated","Filters","tau and occupancy",200,200,1,0.981154673622733,1
+"and_interaction","Tile boundaries","tertiles",0,200,0,0,0.0188453263772666
+"incomplete_xor","Tile boundaries","tertiles",0,200,0,0,0.0188453263772666
+"nonmonotone_single","Tile boundaries","tertiles",0,200,0,0,0.0188453263772666
+"null","Tile boundaries","tertiles",0,200,0,0,0.0188453263772666
+"xor","Tile boundaries","tertiles",200,200,1,0.981154673622733,1
+"xor_filled","Tile boundaries","tertiles",200,200,1,0.981154673622733,1
+"xor_noise_20","Tile boundaries","tertiles",4,200,0.02,0.00780442641634947,0.0502870869058264
+"xor_overlap","Tile boundaries","tertiles",149,200,0.745,0.680370741795453,0.800395048279687
+"xor_rotated","Tile boundaries","tertiles",200,200,1,0.981154673622733,1

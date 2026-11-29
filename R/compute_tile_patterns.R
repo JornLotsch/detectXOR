@@ -19,7 +19,7 @@ XOR_PATTERNS <- list(
 
 #' Assign 3x3 tiles to data points based on two variables
 #' @noRd
-assign_3x3_tiles <- function(data, var1_name, var2_name, split_method = "quantile",
+assign_3x3_tiles <- function(data, var1_name, var2_name, split_method = "range",
                              split_quantiles = c(1/3, 2/3)) {
   # Input validation
   if (!is.data.frame(data) || nrow(data) == 0) {
@@ -49,8 +49,8 @@ assign_3x3_tiles <- function(data, var1_name, var2_name, split_method = "quantil
     x_limits <- compute_quantile_splits(var1_values, split_quantiles)
     y_limits <- compute_quantile_splits(var2_values, split_quantiles)
   } else {
-    x_limits <- split_range_into_thirds(var1_values)
-    y_limits <- split_range_into_thirds(var2_values)
+    x_limits <- split_range_into_thirds(var1_values, split_quantiles)
+    y_limits <- split_range_into_thirds(var2_values, split_quantiles)
   }
 
   # Internal function for flexible group assignment: if no values fall strictly
@@ -71,7 +71,82 @@ assign_3x3_tiles <- function(data, var1_name, var2_name, split_method = "quantil
   x_group <- assign_flex_groups(var1_values, x_limits, c("Left", "Mid", "Right"))
   y_group <- assign_flex_groups(var2_values, y_limits, c("Lower", "Mid", "Upper"))
 
-  factor(map_coordinates_to_tile(x_group, y_group), levels = TILE_LEVELS)
+  tiles <- factor(map_coordinates_to_tile(x_group, y_group), levels = TILE_LEVELS)
+
+  # Keep the partitioning box and cutpoints, required for the tile areas
+  attr(tiles, "x_breaks") <- unname(c(min(var1_values, na.rm = TRUE), x_limits, max(var1_values, na.rm = TRUE)))
+  attr(tiles, "y_breaks") <- unname(c(min(var2_values, na.rm = TRUE), y_limits, max(var2_values, na.rm = TRUE)))
+  tiles
+}
+
+#' Reference share of the diagnostic tiles of an XOR manifestation
+#'
+#' Expected share of observations in the diagnostic tiles if the observations
+#' were spread uniformly over the plane before winsorization. The partitioning
+#' box spans the range of the (preprocessed) values of each variable and is
+#' divided at the cutpoints into three intervals per axis. Without
+#' winsorization, the expected share of an interval is its share of the range,
+#' so that for equal-width range partitioning each tile covers 1/9 of the box and
+#' the diagnostic tiles of either manifestation 4/9. Winsorization moves the
+#' observations outside the winsorization limits onto the bounds of the box, so
+#' that the outer intervals additionally receive the clipped tail masses
+#' (\code{tail_mass}); e.g., 0.35, 0.30, 0.35 for equal-width thirds and
+#' winsorization at the 5th and 95th percentiles (diagnostic share 0.49 for the
+#' default and 0.42 for the rotated manifestation). For quantile partitioning,
+#' the expected shares follow from the interval widths in the same way.
+#' @param x_breaks,y_breaks Numeric vectors of length 4: minimum, two cutpoints, maximum.
+#' @param pattern Character, "default" or "rotated".
+#' @param tail_mass Numeric vector of length 2: proportions of observations
+#'   moved onto the lower and upper bound by winsorization (c(0, 0) without
+#'   winsorization).
+#' @return Expected share in [0, 1], or NA if any interval has zero or undefined
+#'   width (e.g., discrete variables with cutpoints at observed values).
+#' @noRd
+diagnostic_area_share <- function(x_breaks, y_breaks, pattern, tail_mass = c(0, 0)) {
+  wx <- diff(x_breaks)
+  wy <- diff(y_breaks)
+  if (length(wx) != 3 || length(wy) != 3 || any(!is.finite(c(wx, wy))) || any(c(wx, wy) <= 0)) {
+    return(NA_real_)
+  }
+  interval_mass <- function(w) {
+    m <- w / sum(w) * (1 - sum(tail_mass))
+    m[1] <- m[1] + tail_mass[1]
+    m[3] <- m[3] + tail_mass[2]
+    m
+  }
+  # Expected share of each tile, in the order of TILE_LEVELS (rows from upper to lower)
+  shares <- as.vector(t(outer(rev(interval_mass(wy)), interval_mass(wx))))
+  names(shares) <- TILE_LEVELS
+  sum(shares[XOR_PATTERNS[[pattern]]])
+}
+
+#' Diagnostic-tile occupancy test
+#'
+#' Tests whether the diagnostic tiles of the selected manifestation contain more
+#' observations than expected if the observations were spread uniformly over the
+#' plane (\code{diagnostic_area_share}), using a one-sided exact binomial test.
+#' @param tiles Factor of tile assignments with attributes \code{x_breaks} and
+#'   \code{y_breaks} (output of \code{assign_3x3_tiles}).
+#' @param pattern Character, "default" or "rotated".
+#' @param tail_mass Proportions of observations moved onto the bounds by winsorization.
+#' @return List with the observed share, the expected share, and the
+#'   p-value (NA if the expected share is undefined).
+#' @noRd
+diagnostic_occupancy_test <- function(tiles, pattern, tail_mass = c(0, 0)) {
+  ok <- !is.na(tiles)
+  n <- sum(ok)
+  n_diag <- sum(tiles[ok] %in% XOR_PATTERNS[[pattern]])
+  expected <- diagnostic_area_share(attr(tiles, "x_breaks"), attr(tiles, "y_breaks"), pattern, tail_mass)
+  p_value <- if (is.na(expected) || n == 0) {
+    NA_real_
+  } else {
+    stats::pbinom(n_diag - 1, n, expected, lower.tail = FALSE)
+  }
+  list(
+    occupancy_share = if (n > 0) n_diag / n else NA_real_,
+    occupancy_expected = expected,
+    occupancy_p_value = p_value
+  )
 }
 
 
@@ -84,15 +159,27 @@ compute_quantile_splits <- function(x, probs = c(1/3, 2/3)) {
   # Check if quantiles provide sufficient separation
   if (length(unique(quantile_splits)) < 2) {
     # Fall back to range-based splitting
-    return(split_range_into_thirds(x))
+    return(split_range_into_thirds(x, probs))
   }
 
   return(quantile_splits)
 }
 
-#' Split a numeric vector into three equal-width bins
+#' Split a numeric vector's range at specified fractions
+#'
+#' @param x A numeric vector.
+#' @param split_quantiles Numeric vector of split positions, expressed as
+#'   fractions of the range between `min(x)` and `max(x)`.
+#'   Defaults to `c(1/3, 2/3)`.
+#'
+#' @return A sorted numeric vector of internal break points.
 #' @noRd
-split_range_into_thirds <- function(x) {
+split_range_into_thirds <- function(
+    x,
+    split_quantiles = c(1/3, 2/3)
+) {
+  default_splits <- c(1/3, 2/3)
+
   min_val <- min(x, na.rm = TRUE)
   max_val <- max(x, na.rm = TRUE)
 
@@ -101,12 +188,74 @@ split_range_into_thirds <- function(x) {
     return(c(min_val, min_val))
   }
 
-  range_size <- max_val - min_val
-  break1 <- min_val + range_size / 3
-  break2 <- min_val + 2 * range_size / 3
+  breaks <- tryCatch(
+    {
+      validate_split_quantiles(split_quantiles)
 
-  c(break1, break2)
+      range_size <- max_val - min_val
+      breaks <- min_val + split_quantiles * range_size
+
+      validate_breaks(breaks, min_val, max_val)
+
+      sort(breaks)
+    },
+    error = function(e) {
+      warning(
+        "Invalid `split_quantiles` or resulting breaks; ",
+        "falling back to c(1/3, 2/3).",
+        call. = FALSE
+      )
+
+      min_val + default_splits * (max_val - min_val)
+    }
+  )
+
+  breaks
 }
+
+validate_split_quantiles <- function(split_quantiles) {
+  if (
+    !is.numeric(split_quantiles) ||
+    length(split_quantiles) == 0 ||
+    anyNA(split_quantiles)
+  ) {
+    stop(
+      "`split_quantiles` must be a non-empty numeric vector without NA values."
+    )
+  }
+
+  if (any(split_quantiles <= 0) || any(split_quantiles >= 1)) {
+    stop("`split_quantiles` must contain values strictly between 0 and 1.")
+  }
+
+  if (anyDuplicated(split_quantiles)) {
+    stop("`split_quantiles` must not contain duplicate values.")
+  }
+
+  invisible(NULL)
+}
+
+validate_breaks <- function(breaks, min_val, max_val) {
+  if (
+    !is.numeric(breaks) ||
+    length(breaks) == 0 ||
+    anyNA(breaks) ||
+    any(!is.finite(breaks))
+  ) {
+    stop("Could not calculate valid break points.")
+  }
+
+  if (any(breaks <= min_val) || any(breaks >= max_val)) {
+    stop("Break points must lie strictly between the minimum and maximum.")
+  }
+
+  if (anyDuplicated(breaks)) {
+    stop("Break points must be unique.")
+  }
+
+  invisible(NULL)
+}
+
 
 #' Map x,y group labels to tile names (vectorized)
 #' @noRd
@@ -186,6 +335,37 @@ purity_lower_bound <- function(x1, m1, x2, m2, alpha = 0.05) {
   0.5 * (p1 + p2) - stats::qnorm(1 - alpha) * se
 }
 
+#' Label-invariant lower-bound statistic L of an XOR manifestation
+#'
+#' Computes the lower confidence bound of the purity for the better of the two
+#' class-label assignments. Because the Agresti-Caffo adjusted proportions of
+#' the reversed assignment are one minus those of the original assignment, and
+#' the standard error is the same, L = 0.5 + |mean - 0.5| - z * se.
+#' @param counts Output of \code{tile_class_counts}.
+#' @param pattern Character, "default" or "rotated".
+#' @param alpha Numeric, one-sided level of the bound.
+#' @return List with numeric vectors (length B) \code{L} and \code{reversed}
+#'   (TRUE if the reversed assignment is the better one).
+#' @noRd
+compute_xor_lower_bound <- function(counts, pattern, alpha = 0.05) {
+  tiles <- XOR_PATTERNS[[pattern]]
+  n1 <- counts$n1[tiles, , drop = FALSE]
+  n2 <- counts$n2[tiles, , drop = FALSE]
+  m1 <- colSums(n1)
+  m2 <- colSums(n2)
+  p1 <- (colSums(n1[1:2, , drop = FALSE]) + 1) / (m1 + 2)
+  p2 <- (colSums(n2[3:4, , drop = FALSE]) + 1) / (m2 + 2)
+  centre <- 0.5 * (p1 + p2)
+  se <- 0.5 * sqrt(p1 * (1 - p1) / (m1 + 2) + p2 * (1 - p2) / (m2 + 2))
+  list(L = 0.5 + abs(centre - 0.5) - stats::qnorm(1 - alpha) * se, reversed = centre < 0.5)
+}
+
+#' Lower-bound statistic L, maximized over both XOR manifestations
+#' @noRd
+compute_max_xor_lower_bound <- function(counts, alpha = 0.05) {
+  do.call(pmax, lapply(names(XOR_PATTERNS), function(p) compute_xor_lower_bound(counts, p, alpha)$L))
+}
+
 #' Main tile pattern analysis for a single pair
 #'
 #' @param data Data frame with the two variables and the class column.
@@ -199,15 +379,19 @@ purity_lower_bound <- function(x1, m1, x2, m2, alpha = 0.05) {
 #' @param split_quantiles Lower and upper quantile of the tile boundaries.
 #' @param min_tile_share Minimum share of a class' critical-tile points that each
 #'   of its two expected tiles must hold.
-#' @return List with tile pattern results, including the permutation null
-#'   distribution \code{perm_stat} of the maximized purity.
+#' @param tail_mass Proportions of observations moved onto the lower and upper
+#'   bounds by winsorization (for the occupancy reference).
+#' @return List with tile pattern results, including the diagnostic-tile
+#'   occupancy of the selected manifestation and the permutation null
+#'   distribution \code{perm_stat} of the maximized lower-bound statistic L.
 #' @noRd
 analyze_tile_dominance <- function(
   data, var1_name, var2_name, class_name, class_levels, perm_class2,
   p_threshold = 0.05,
-  split_method = "quantile",
+  split_method = "range",
   split_quantiles = c(1/3, 2/3),
-  min_tile_share = 0.05
+  min_tile_share = 0.05,
+  tail_mass = c(0, 0)
 ) {
   # Input validation
   validate_tile_analysis_inputs(data, var1_name, var2_name, class_name, p_threshold)
@@ -217,19 +401,26 @@ analyze_tile_dominance <- function(
   is_class2 <- as.character(data[[class_name]]) == class_levels[2]
   observed_counts <- tile_class_counts(tiles, matrix(as.numeric(is_class2)))
 
-  # Observed balanced accuracy and purity for both manifestations
+  # Observed purity and lower-bound statistic L for both manifestations. The
+  # manifestation is selected by L, which accounts for the number of
+  # observations in the diagnostic tiles: with range partitioning, the
+  # diagnostic tiles of one manifestation may hold very few observations, for
+  # which a high purity can arise by chance.
   ba <- vapply(names(XOR_PATTERNS), function(p) compute_xor_balanced_accuracy(observed_counts, p), numeric(1))
   purity <- 0.5 + abs(ba - 0.5)
-  scenario <- names(XOR_PATTERNS)[which.max(purity)]
+  lb <- lapply(names(XOR_PATTERNS), function(p) compute_xor_lower_bound(observed_counts, p, p_threshold))
+  names(lb) <- names(XOR_PATTERNS)
+  stat <- vapply(lb, `[[`, numeric(1), "L")
+  scenario <- names(XOR_PATTERNS)[which.max(stat)]
 
-  # Permutation null distribution of the maximized purity
-  perm_stat <- compute_max_xor_purity(tile_class_counts(tiles, perm_class2))
-  p_value <- (1 + sum(perm_stat >= max(purity) - 1e-12)) / (length(perm_stat) + 1)
+  # Permutation null distribution of the maximized lower-bound statistic
+  perm_stat <- compute_max_xor_lower_bound(tile_class_counts(tiles, perm_class2), p_threshold)
+  p_value <- (1 + sum(perm_stat >= max(stat) - 1e-12)) / (length(perm_stat) + 1)
 
   # Observed table of the chosen pattern, oriented so that class 1 is expected
   # in the first two columns and class 2 in the last two columns
   chosen_tiles <- XOR_PATTERNS[[scenario]]
-  if (ba[scenario] < 0.5) chosen_tiles <- chosen_tiles[c(3, 4, 1, 2)]
+  if (lb[[scenario]]$reversed) chosen_tiles <- chosen_tiles[c(3, 4, 1, 2)]
   observed_table <- rbind(observed_counts$n1[chosen_tiles, 1], observed_counts$n2[chosen_tiles, 1])
   dimnames(observed_table) <- list(class_levels, chosen_tiles)
 
@@ -247,6 +438,9 @@ analyze_tile_dominance <- function(
   names(tile_shares) <- chosen_tiles
   coverage_ok <- x1 > 0 && x2 > 0 && all(tile_shares >= min_tile_share)
 
+  # Diagnostic-tile occupancy of the selected manifestation
+  occupancy <- diagnostic_occupancy_test(tiles, scenario, tail_mass)
+
   list(
     observed_table = observed_table,
     xor_pattern = scenario,
@@ -257,6 +451,9 @@ analyze_tile_dominance <- function(
     tile_shares = tile_shares,
     coverage_ok = coverage_ok,
     p_value = p_value,
+    occupancy_share = occupancy$occupancy_share,
+    occupancy_expected = occupancy$occupancy_expected,
+    occupancy_p_value = occupancy$occupancy_p_value,
     perm_stat = perm_stat
   )
 }
@@ -289,9 +486,10 @@ validate_tile_analysis_inputs <- function(data, var1_name, var2_name, class_name
 #' @param split_method Character. Method for splitting tiles ("quantile" or "range").
 #' @param split_quantiles Numeric. Lower and upper quantile of the tile boundaries.
 #' @param min_tile_share Numeric. Minimum share per expected tile.
+#' @param tail_mass Numeric. Proportions moved onto the bounds by winsorization.
 #' @return List with \code{pair_list} (the input list with results$tile_pattern
 #'   filled for each pair) and \code{perm_max}, the maximum of the permuted
-#'   purities over all pairs for each permutation (for max-T adjustment).
+#'   lower-bound statistics over all pairs for each permutation (for max-T adjustment).
 #' @noRd
 compute_tile_patterns_for_pairs <- function(
   orig_pair_list,
@@ -299,11 +497,12 @@ compute_tile_patterns_for_pairs <- function(
   class_levels,
   perm_class2,
   p_threshold = 0.05,
-  split_method = "quantile",
+  split_method = "range",
   split_quantiles = c(1/3, 2/3),
-  min_tile_share = 0.05
+  min_tile_share = 0.05,
+  tail_mass = c(0, 0)
 ) {
-  perm_max <- rep(0.5, ncol(perm_class2))
+  perm_max <- rep(-Inf, ncol(perm_class2))
 
   for (nm in names(orig_pair_list)) {
     df <- orig_pair_list[[nm]]$data
@@ -320,7 +519,8 @@ compute_tile_patterns_for_pairs <- function(
         p_threshold = p_threshold,
         split_method = split_method,
         split_quantiles = split_quantiles,
-        min_tile_share = min_tile_share
+        min_tile_share = min_tile_share,
+        tail_mass = tail_mass
       ),
       error = function(e) {
         warning("Error processing pair '", nm, "': ", e$message, call. = FALSE)
