@@ -20,8 +20,10 @@ Traditional feature selection methods often miss complex non-linear relationship
 The tile boundaries are by default placed at equal-width thirds of the winsorized range (previously:
 tertiles, still available with `split_method = "quantile"`). The XOR configuration is selected, and the
 permutation test is performed, with the lower confidence bound of the XOR purity, which accounts for the
-number of observations in the diagnostic tiles. An optional diagnostic-tile occupancy criterion
-(`check_occupancy`) requires the observations to be concentrated in the diagnostic tiles.
+number of observations in the diagnostic tiles. For rotated patterns, both variables must separate the classes
+on their own (`check_rotated_axes`), which excludes single-variable effects combined with an unrelated second
+variable. An optional diagnostic-tile occupancy criterion (`check_occupancy`) requires the observations to be
+concentrated in the diagnostic tiles.
 
 ### What was new in version 0.2.0
 The decision rule was revised: XOR patterns are identified by the XOR purity with a permutation test and
@@ -99,10 +101,10 @@ results <- detect_xor(
 | `check_rotated_axes` | logical | `TRUE` | For rotated patterns, require that both variables separate the classes on their own (non-monotone, on both sides of the middle interval); excludes single-variable effects combined with an unrelated second variable |
 | `check_occupancy` | logical | `FALSE` | Optional stricter criterion: require the diagnostic tiles to contain more observations than expected for observations spread uniformly over the plane (one-sided binomial test). Rejects XOR-like arrangements without concentrated clusters (e.g., filled quadrants), but also XOR patterns with only moderately separated modes |
 | `compute_axes_parallel_significance` | logical | `FALSE` | Require all four group-wise Wilcoxon tests to be significant (continuous variables only) |
-| `p_threshold` | numeric | `0.05` | Significance level for the adjusted permutation p-value, the purity confidence bound, the occupancy test and the Wilcoxon tests |
+| `p_threshold` | numeric | `0.05` | Significance level for the adjusted permutation p-value, the purity confidence bound, the two-variable criterion for rotated patterns, the occupancy test and the Wilcoxon tests |
 | `tau_threshold` | numeric | `0.3` | Minimum absolute class-wise τ |
 | `purity_threshold` | numeric | `0.8` | Minimum XOR purity that the one-sided lower confidence bound must reach |
-| `min_tile_share` | numeric | `0.05` | Minimum share of a class' critical-tile points in each of its two expected tiles |
+| `min_tile_share` | numeric | `0.05` | Minimum share of a class' diagnostic-tile points in each of its two expected tiles |
 | `n_perm` | integer | `999` | Number of class-label permutations |
 | `p_adjust_method` | character | `"maxT"` | Multiple-testing adjustment across pairs: `"maxT"` (Westfall-Young, FWER) or any `p.adjust` method, e.g. `"BH"` |
 | `split_method` | character | `"range"` | Tile boundaries: `"range"` (fractions of the range of the preprocessed, by default winsorized, values) or `"quantile"` |
@@ -125,7 +127,7 @@ The `detect_xor()` function returns a list with three components:
 | `var1`, `var2` | Variable pair names |
 | `xor_shape_detected` | Logical: XOR pattern identified (all criteria met) |
 | `xor_pattern` | `"default"`, `"rotated"`, or `"none"` |
-| `candidate_pattern` | Manifestation with the higher XOR purity |
+| `candidate_pattern` | Configuration selected by the lower confidence bound of the purity (`"default"` or `"rotated"`) |
 | `xor_purity` | XOR purity (0.5 = no XOR structure, 1 = perfect XOR) |
 | `purity_lower` | One-sided lower confidence bound of the purity |
 | `coverage_ok` | Logical: each class populates both of its expected tiles |
@@ -200,6 +202,7 @@ The report will be automatically opened in the system standard web browser.
 
 ### Statistical tests
 - **Permutation test**: Tests whether the lower confidence bound of the XOR purity exceeds what is expected without association between the variable pair and the class
+- **Single-variable permutation tests** (rotated patterns): Test whether each variable separates the classes as implied by the rotated pattern
 - **Binomial test** (optional): Tests whether the diagnostic tiles are more densely occupied than the rest of the plane
 - **Kendall τ**: Measures monotonic correlation within each class separately
 - **Wilcoxon rank sum** (optional): Evaluates group differences along variable axes
