@@ -195,3 +195,13 @@ test_that("the calibrated occupancy test rejects a filled XOR arrangement", {
   set.seed(19)
   expect_length(detected_pairs(run_xor(data, check_occupancy = TRUE)), 0)
 })
+
+test_that("the rotated two-axis criterion is reported and can be disabled", {
+  set.seed(2)
+  result <- run_xor(simulate_xor(rotated = TRUE))
+  expect_true(result$results_df["X||Y", "rotated_axes_ok"])
+  set.seed(2)
+  off <- run_xor(simulate_xor(rotated = TRUE), check_rotated_axes = FALSE)$results_df
+  expect_true(is.na(off["X||Y", "rotated_axes_ok"]))
+  expect_error(run_xor(XOR_data, check_rotated_axes = NA))
+})

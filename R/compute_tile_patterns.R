@@ -385,6 +385,58 @@ compute_xor_lower_bound <- function(counts, pattern, alpha = 0.05) {
   list(L = 0.5 + abs(centre - 0.5) - stats::qnorm(1 - alpha) * se, reversed = centre < 0.5)
 }
 
+#' Single-variable class separation of a rotated XOR pattern
+#'
+#' In a rotated XOR pattern, each of the two variables separates the classes on
+#' its own in a non-monotone way: the class expected in the left and right edge
+#' tiles (Mid Left, Mid Right) lies in the middle interval of the vertical
+#' variable and in both outer intervals of the horizontal variable, and the class
+#' expected in the upper and lower edge tiles (Upper Mid, Lower Mid) the other
+#' way round. A single variable with a non-monotone class effect combined with a
+#' second variable that does not carry this information can meet the tile-based
+#' criteria for a rotated pattern. For each variable and each side (low versus
+#' middle interval, high versus middle interval), the balanced accuracy of the
+#' single-variable rule implied by the rotated pattern is computed over all
+#' observations in these two intervals and tested by the class-label
+#' permutations (one-sided). Requiring both sides excludes monotone class
+#' differences, which separate the classes on one side only.
+#' @param observed_counts,perm_counts Outputs of \code{tile_class_counts} for the
+#'   observed and the permuted class labels.
+#' @param reversed Logical; TRUE if the second class is expected in the left and
+#'   right edge tiles.
+#' @return List with the balanced accuracies \code{ba} and permutation p-values
+#'   \code{p_value} for the horizontal (x) and vertical (y) variable, each the
+#'   weaker of the two sides (minimum balanced accuracy, maximum p-value).
+#' @noRd
+rotated_axes_test <- function(observed_counts, perm_counts, reversed = FALSE) {
+  col_of <- c(1, 2, 3, 1, 2, 3, 1, 2, 3)  # left, middle, right (TILE_LEVELS order)
+  row_of <- c(3, 3, 3, 2, 2, 2, 1, 1, 1)  # lower, middle, upper
+  side_ba <- function(counts) {
+    # Class A: expected in Mid Left / Mid Right; class B: in Upper Mid / Lower Mid
+    nA <- if (reversed) counts$n2 else counts$n1
+    nB <- if (reversed) counts$n1 else counts$n2
+    ba <- function(in_a, in_b) {
+      # Class A expected in intervals in_a, class B in in_b (restricted to both)
+      a_in <- colSums(nA[in_a, , drop = FALSE]); a_all <- a_in + colSums(nA[in_b, , drop = FALSE])
+      b_in <- colSums(nB[in_b, , drop = FALSE]); b_all <- b_in + colSums(nB[in_a, , drop = FALSE])
+      out <- 0.5 * (a_in / a_all + b_in / b_all)
+      out[a_all == 0 | b_all == 0] <- 0.5
+      out
+    }
+    cbind(
+      x_low = ba(col_of == 1, col_of == 2), x_high = ba(col_of == 3, col_of == 2),
+      y_low = ba(row_of == 2, row_of == 1), y_high = ba(row_of == 2, row_of == 3)
+    )
+  }
+  obs <- side_ba(observed_counts)[1, ]
+  perm <- side_ba(perm_counts)
+  p <- vapply(colnames(perm), function(k) (1 + sum(perm[, k] >= obs[k] - 1e-12)) / (nrow(perm) + 1), numeric(1))
+  list(
+    ba = c(x = min(obs[c("x_low", "x_high")]), y = min(obs[c("y_low", "y_high")])),
+    p_value = c(x = max(p[c("x_low", "x_high")]), y = max(p[c("y_low", "y_high")]))
+  )
+}
+
 #' Lower-bound statistic L, maximized over both XOR manifestations
 #' @noRd
 compute_max_xor_lower_bound <- function(counts, alpha = 0.05) {
@@ -439,7 +491,8 @@ analyze_tile_dominance <- function(
   scenario <- names(XOR_PATTERNS)[which.max(stat)]
 
   # Permutation null distribution of the maximized lower-bound statistic
-  perm_stat <- compute_max_xor_lower_bound(tile_class_counts(tiles, perm_class2), p_threshold)
+  perm_counts <- tile_class_counts(tiles, perm_class2)
+  perm_stat <- compute_max_xor_lower_bound(perm_counts, p_threshold)
   p_value <- (1 + sum(perm_stat >= max(stat) - 1e-12)) / (length(perm_stat) + 1)
 
   # Observed table of the chosen pattern, oriented so that class 1 is expected
@@ -466,6 +519,13 @@ analyze_tile_dominance <- function(
   # Diagnostic-tile occupancy of the selected manifestation
   occupancy <- diagnostic_occupancy_test(tiles, scenario, tail_mass)
 
+  # Rotated configuration: both variables must separate the classes on their own
+  rotated_axes <- if (scenario == "rotated") {
+    rotated_axes_test(observed_counts, perm_counts, reversed = lb[["rotated"]]$reversed)
+  } else {
+    list(ba = c(x = NA_real_, y = NA_real_), p_value = c(x = NA_real_, y = NA_real_))
+  }
+
   list(
     observed_table = observed_table,
     xor_pattern = scenario,
@@ -479,6 +539,8 @@ analyze_tile_dominance <- function(
     occupancy_share = occupancy$occupancy_share,
     occupancy_expected = occupancy$occupancy_expected,
     occupancy_p_value = occupancy$occupancy_p_value,
+    rotated_axes_ba = rotated_axes$ba,
+    rotated_axes_p_value = rotated_axes$p_value,
     perm_stat = perm_stat
   )
 }

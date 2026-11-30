@@ -4,7 +4,8 @@
 # Methods:
 #   detectXOR            complete XOR decision rule (default settings)
 #   detectXOR_occupancy  decision rule with the optional occupancy criterion enabled
-#   detectXOR_no_tau     tile-based criteria only (rank-association criterion disabled)
+#   detectXOR_no_tau     tile-based criteria only (rank-association and rotated
+#                        two-axis criteria disabled)
 #   detectXOR_purity     permutation test of the XOR purity only
 #   logistic_interaction likelihood-ratio test of the X:Y term in logistic regression
 #   interaction_info     interaction information I(X;Y;C) on tertile-discretized
@@ -116,7 +117,8 @@ compare_methods <- function(data) {
   r <- res[1, ]
   tile_ok <- r$p_adjusted < 0.05 && r$purity_lower >= 0.8 && r$coverage_ok
   tau_ok <- isTRUE(r$is_strong_reverse_correlated)
-  c(detectXOR = tile_ok && tau_ok,
+  axes_ok <- !identical(r$rotated_axes_ok, FALSE)
+  c(detectXOR = tile_ok && tau_ok && axes_ok,
     detectXOR_occupancy = r$xor_shape_detected,
     detectXOR_no_tau = tile_ok,
     detectXOR_purity = r$p_value < 0.05,
@@ -172,7 +174,7 @@ scenario_labels <- c(
 )
 method_labels <- c(detectXOR = "detectXOR (complete rule)",
                    detectXOR_occupancy = "detectXOR with occupancy criterion",
-                   detectXOR_no_tau = "detectXOR tile criteria only (no rank association)",
+                   detectXOR_no_tau = "detectXOR tile criteria only",
                    detectXOR_purity = "detectXOR permutation test only",
                    logistic_interaction = "Logistic regression, interaction term",
                    interaction_info = "Interaction information", MDR = "MDR",

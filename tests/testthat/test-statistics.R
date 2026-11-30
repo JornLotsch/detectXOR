@@ -87,3 +87,23 @@ test_that("plot reference lines equal the tile boundaries of detect_xor", {
     expect_equal(tile_cutpoints(z, method), expected, tolerance = 1e-8)
   }
 })
+
+test_that("the rotated two-axis criterion separates genuine from single-variable patterns", {
+  mk <- function(tiles, cls2) tile_class_counts(factor(tiles, levels = TILE_LEVELS), matrix(cls2))
+  perm <- function(tiles, cls2) {
+    set.seed(31)
+    tile_class_counts(factor(tiles, levels = TILE_LEVELS), sapply(1:199, function(b) sample(cls2)))
+  }
+  # Genuine rotated XOR: class 1 in Mid Left / Mid Right, class 2 in Upper Mid / Lower Mid
+  t_gen <- rep(c("Mid Left", "Mid Right", "Upper Mid", "Lower Mid"), each = 25)
+  c_gen <- rep(c(0, 0, 1, 1), each = 25)
+  res <- rotated_axes_test(mk(t_gen, c_gen), perm(t_gen, c_gen))
+  expect_true(all(res$p_value < 0.05))
+  # Only the vertical variable carries class information: class 1 spread over the
+  # whole middle row, class 2 over the whole upper and lower rows
+  t_one <- c(rep(c("Mid Left", "Center", "Mid Right"), each = 17),
+             rep(c("Upper Left", "Upper Mid", "Upper Right", "Lower Left", "Lower Mid", "Lower Right"), each = 8))
+  c_one <- c(rep(0, 51), rep(1, 48))
+  res <- rotated_axes_test(mk(t_one, c_one), perm(t_one, c_one))
+  expect_gt(res$p_value[["x"]], 0.05)
+})

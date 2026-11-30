@@ -236,7 +236,7 @@ generate_xor_reportHTML <- function(results, data, class_col,
   specified_cols <- c("var1", "var2", "xor_shape_detected", "xor_pattern", "xor_purity",
                       "purity_lower", "coverage_ok", "p_value", "p_adjusted",
                       "tau_class1", "tau_class1_p_value", "tau_class2", "tau_class2_p_value",
-                      "occupancy_share", "occupancy_expected", "occupancy_p_value", "occupancy_ok",
+                      "rotated_axes_ok", "occupancy_share", "occupancy_expected", "occupancy_p_value", "occupancy_ok",
                       "is_strong_reverse_correlated", "axis_tests_passed")
 
   # Keep only columns that exist in the data

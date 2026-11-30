@@ -18,7 +18,7 @@ Traditional feature selection methods often miss complex non-linear relationship
 
 ### What is new in version 0.3.0
 The tile boundaries are by default placed at equal-width thirds of the winsorized range (previously:
-tertiles, still available with `split_method = "quantile"`). The XOR manifestation is selected, and the
+tertiles, still available with `split_method = "quantile"`). The XOR configuration is selected, and the
 permutation test is performed, with the lower confidence bound of the XOR purity, which accounts for the
 number of observations in the diagnostic tiles. An optional diagnostic-tile occupancy criterion
 (`check_occupancy`) requires the observations to be concentrated in the diagnostic tiles.
@@ -96,6 +96,7 @@ results <- detect_xor(
 | `data` | data.frame | _required_ | Input dataset with variables and class column |
 | `class_col` | character | `"class"` | Name of the class/target variable column |
 | `check_tau` | logical | `TRUE` | Require opposite class-wise Kendall τ correlations |
+| `check_rotated_axes` | logical | `TRUE` | For rotated patterns, require that both variables separate the classes on their own (non-monotone, on both sides of the middle interval); excludes single-variable effects combined with an unrelated second variable |
 | `check_occupancy` | logical | `FALSE` | Optional stricter criterion: require the diagnostic tiles to contain more observations than expected for observations spread uniformly over the plane (one-sided binomial test). Rejects XOR-like arrangements without concentrated clusters (e.g., filled quadrants), but also XOR patterns with only moderately separated modes |
 | `compute_axes_parallel_significance` | logical | `FALSE` | Require all four group-wise Wilcoxon tests to be significant (continuous variables only) |
 | `p_threshold` | numeric | `0.05` | Significance level for the adjusted permutation p-value, the purity confidence bound, the occupancy test and the Wilcoxon tests |
@@ -130,7 +131,8 @@ The `detect_xor()` function returns a list with three components:
 | `coverage_ok` | Logical: each class populates both of its expected tiles |
 | `p_value`, `p_adjusted` | Permutation p-value and its multiplicity-adjusted value |
 | `tau_class1`, `tau_class2` | Class-wise Kendall τ (with p-values), computed for pairs meeting the tile criteria |
-| `occupancy_share`, `occupancy_expected`, `occupancy_p_value` | Share of observations in the diagnostic tiles of the candidate manifestation, its expected share under uniform spread, and the one-sided binomial p-value; computed for pairs meeting the tile criteria if `check_occupancy = TRUE` |
+| `rotated_axes_p_value`, `rotated_axes_ok` | Two-variable criterion for rotated patterns (largest of the four permutation p-values; criterion met) |
+| `occupancy_share`, `occupancy_expected`, `occupancy_p_value` | Share of observations in the diagnostic tiles of the candidate configuration, its expected share under uniform spread, and the one-sided binomial p-value; computed for pairs meeting the tile criteria if `check_occupancy = TRUE` |
 | `occupancy_ok` | Logical: occupancy criterion met (NA if not evaluated or undefined) |
 | `is_strong_reverse_correlated` | Logical: τ criterion met |
 | `axis_tests_passed` | Logical: group-wise Wilcoxon criterion met (NA if not computed or binary) |
@@ -187,13 +189,14 @@ The report will be automatically opened in the system standard web browser.
 ## Methodology
 ### XOR detection pipeline
 1. **Pairwise dataset creation** - Extract all variable pairs with preprocessing
-2. **Tile partition** - Divide each variable pair's plane into 3×3 tiles at equal-width thirds of the winsorized range (or at the tertiles with `split_method = "quantile"`). The four corner tiles are the diagnostic tiles of the default XOR manifestation, the four edge-center tiles those of the rotated (45°) manifestation
-3. **XOR purity** - Balanced accuracy of the XOR rule among the observations in the diagnostic tiles, for the better class-label assignment; its lower confidence bound L accounts for the number of observations and selects the manifestation
+2. **Tile partition** - Divide each variable pair's plane into 3×3 tiles at equal-width thirds of the winsorized range (or at the tertiles with `split_method = "quantile"`). The four corner tiles are the diagnostic tiles of the default XOR configuration, the four edge-center tiles those of the rotated (45°) configuration
+3. **XOR purity** - Balanced accuracy of the XOR rule among the observations in the diagnostic tiles, for the better class-label assignment; its lower confidence bound L accounts for the number of observations and selects the configuration
 4. **Permutation test** - Class labels are permuted (shared permutations across all pairs) to obtain p-values of L, adjusted for the number of pairs by the Westfall-Young max-T procedure
 5. **Strength and completeness** - The lower confidence bound of the purity must reach `purity_threshold`, and each class must populate both of its expected tiles
-6. **Correlation analysis** - Class-wise Kendall τ must be of opposite sign and sufficient magnitude
-7. **Optional diagnostic-tile occupancy** - The diagnostic tiles of the candidate manifestation must contain more observations than expected for observations spread uniformly over the plane before winsorization (4/9 for equal-width thirds without winsorization)
-8. **Optional axis tests** - Group-wise Wilcoxon tests along the tile axes
+6. **Rotated patterns: both variables** - Each variable must separate the classes on its own as implied by the rotated pattern, on both sides of its middle interval
+7. **Correlation analysis** - Class-wise Kendall τ must be of opposite sign and sufficient magnitude
+8. **Optional diagnostic-tile occupancy** - The diagnostic tiles of the candidate configuration must contain more observations than expected for observations spread uniformly over the plane before winsorization (4/9 for equal-width thirds without winsorization)
+9. **Optional axis tests** - Group-wise Wilcoxon tests along the tile axes
 
 ### Statistical tests
 - **Permutation test**: Tests whether the lower confidence bound of the XOR purity exceeds what is expected without association between the variable pair and the class

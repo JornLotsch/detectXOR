@@ -14,7 +14,7 @@ N_SAMPLE <- 400
 REPLICATES <- 200
 
 defaults <- list(split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES, winsor_limits = WINSOR_LIMITS,
-                 check_tau = TRUE,
+                 check_tau = TRUE, check_rotated_axes = TRUE,
                  check_occupancy = FALSE, tau_threshold = 0.3, purity_threshold = 0.8,
                  min_tile_share = 0.05)
 settings <- c(
@@ -30,7 +30,7 @@ settings <- c(
        list(parameter = "Filters", value = "tau and occupancy",
             args = utils::modifyList(defaults, list(check_occupancy = TRUE))),
        list(parameter = "Filters", value = "none (tile criteria only)",
-            args = utils::modifyList(defaults, list(check_tau = FALSE)))),
+            args = utils::modifyList(defaults, list(check_tau = FALSE, check_rotated_axes = FALSE)))),
   lapply(c(0.1, 0.2, 0.3, 0.4, 0.5), function(v)
     list(parameter = "Kendall's tau threshold", value = as.character(v),
          args = utils::modifyList(defaults, list(tau_threshold = v)))),

@@ -9,6 +9,13 @@
 #' @param class_col Character. Name of the class column (default: "class").
 #' @param check_tau Logical. Whether to require opposite class-wise Kendall tau
 #'   correlations for a positive XOR call (default: TRUE).
+#' @param check_rotated_axes Logical. Whether to require, for pairs detected as
+#'   rotated XOR patterns, that each of the two variables separates the classes on
+#'   its own in the non-monotone way implied by the rotated pattern (permutation
+#'   test of the single-variable balanced accuracy for both variables at
+#'   \code{p_threshold}) (default: TRUE). Without this criterion, a single variable
+#'   with a non-monotone class effect combined with an unrelated second variable
+#'   can be detected as a rotated XOR pattern.
 #' @param check_occupancy Logical. Whether to require that the diagnostic tiles of
 #'   the selected manifestation contain more observations than expected if the
 #'   observations were spread uniformly over the plane (one-sided exact binomial
@@ -86,6 +93,9 @@
 #'     \item the purity is large: L is at least \code{purity_threshold};
 #'     \item the pattern is complete: each class populates both of its expected
 #'       tiles with at least \code{min_tile_share} of its critical-tile points;
+#'     \item if \code{check_rotated_axes} and the selected configuration is rotated,
+#'       each variable separates the classes on its own as implied by the rotated
+#'       pattern (single-variable balanced accuracy above chance, permutation test);
 #'     \item if \code{check_occupancy}, the diagnostic tiles are over-occupied:
 #'       the one-sided binomial p-value of the number of observations in the
 #'       diagnostic tiles of the selected manifestation, against the share
@@ -100,7 +110,7 @@
 #'     \item if \code{compute_axes_parallel_significance}, all four group-wise
 #'       Wilcoxon tests are significant (continuous variables only).
 #'   }
-#'   Criteria 4 to 6 are evaluated only for pairs meeting criteria 1 to 3.
+#'   Criteria 4 to 7 are evaluated only for pairs meeting criteria 1 to 3.
 #'   Permutations are drawn from the session's random number generator; call
 #'   \code{set.seed()} beforehand for reproducible p-values. Parallel processing
 #'   is used when \code{max_cores > 1} and the required packages are available.
@@ -119,6 +129,7 @@ detect_xor <- function(
   class_col = "class",
   check_tau = TRUE,
   check_occupancy = FALSE,
+  check_rotated_axes = TRUE,
   compute_axes_parallel_significance = FALSE,
   p_threshold = 0.05,
   tau_threshold = 0.3,
@@ -139,6 +150,9 @@ detect_xor <- function(
   # Input validation
   if (!is.null(abs_diff_threshold)) {
     warning("'abs_diff_threshold' is deprecated and ignored since detectXOR 0.2.0.", call. = FALSE)
+  }
+  if (!is.logical(check_rotated_axes) || length(check_rotated_axes) != 1 || is.na(check_rotated_axes)) {
+    stop("'check_rotated_axes' must be TRUE or FALSE", call. = FALSE)
   }
   if (!is.logical(check_occupancy) || length(check_occupancy) != 1 || is.na(check_occupancy)) {
     stop("'check_occupancy' must be TRUE or FALSE", call. = FALSE)
@@ -177,6 +191,7 @@ detect_xor <- function(
 
   settings <- list(
     class_col = class_col, check_tau = check_tau, check_occupancy = check_occupancy,
+    check_rotated_axes = check_rotated_axes,
     compute_axes_parallel_significance = compute_axes_parallel_significance,
     p_threshold = p_threshold, tau_threshold = tau_threshold,
     purity_threshold = purity_threshold, min_tile_share = min_tile_share,
@@ -262,6 +277,13 @@ detect_xor <- function(
     tp <- orig_pair_list[[nm]]$results$tile_pattern
     tp$p_adjusted <- unname(p_adj[i])
     tp$candidate <- tp$p_adjusted < p_threshold && tp$purity_lower >= purity_threshold && tp$coverage_ok
+    # Both variables of a rotated pattern separate the classes on their own,
+    # evaluated for candidate pairs with a rotated configuration only
+    tp$rotated_axes_ok <- if (check_rotated_axes && tp$candidate && tp$xor_pattern == "rotated") {
+      all(tp$rotated_axes_p_value < p_threshold)
+    } else {
+      NA
+    }
     # Diagnostic-tile occupancy, evaluated for candidate pairs only
     tp$occupancy_ok <- if (check_occupancy && tp$candidate) {
       if (is.na(tp$occupancy_p_value)) NA else tp$occupancy_p_value < p_threshold

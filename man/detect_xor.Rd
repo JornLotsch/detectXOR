@@ -9,6 +9,7 @@ detect_xor(
   class_col = "class",
   check_tau = TRUE,
   check_occupancy = FALSE,
+  check_rotated_axes = TRUE,
   compute_axes_parallel_significance = FALSE,
   p_threshold = 0.05,
   tau_threshold = 0.3,
@@ -42,6 +43,14 @@ test at \code{p_threshold}) for a positive XOR call (default: FALSE). This
 optional, stricter criterion rejects XOR-like class arrangements without
 concentrated clusters (e.g., uniformly filled quadrants), but also XOR
 patterns whose modes are only moderately separated.}
+
+\item{check_rotated_axes}{Logical. Whether to require, for pairs detected as
+rotated XOR patterns, that each of the two variables separates the classes on
+its own in the non-monotone way implied by the rotated pattern (permutation
+test of the single-variable balanced accuracy for both variables at
+\code{p_threshold}) (default: TRUE). Without this criterion, a single variable
+with a non-monotone class effect combined with an unrelated second variable
+can be detected as a rotated XOR pattern.}
 
 \item{compute_axes_parallel_significance}{Logical. Whether to compute the four
 group-wise Wilcoxon tests along the axes of the critical tiles and require
@@ -140,6 +149,9 @@ For a given XOR manifestation, the XOR rule assigns one class to two
     \item the purity is large: L is at least \code{purity_threshold};
     \item the pattern is complete: each class populates both of its expected
       tiles with at least \code{min_tile_share} of its critical-tile points;
+    \item if \code{check_rotated_axes} and the selected configuration is rotated,
+      each variable separates the classes on its own as implied by the rotated
+      pattern (single-variable balanced accuracy above chance, permutation test);
     \item if \code{check_occupancy}, the diagnostic tiles are over-occupied:
       the one-sided binomial p-value of the number of observations in the
       diagnostic tiles of the selected manifestation, against the share
@@ -154,7 +166,7 @@ For a given XOR manifestation, the XOR rule assigns one class to two
     \item if \code{compute_axes_parallel_significance}, all four group-wise
       Wilcoxon tests are significant (continuous variables only).
   }
-  Criteria 4 to 6 are evaluated only for pairs meeting criteria 1 to 3.
+  Criteria 4 to 7 are evaluated only for pairs meeting criteria 1 to 3.
   Permutations are drawn from the session's random number generator; call
   \code{set.seed()} beforehand for reproducible p-values. Parallel processing
   is used when \code{max_cores > 1} and the required packages are available.

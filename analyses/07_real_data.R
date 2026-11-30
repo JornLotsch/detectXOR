@@ -114,8 +114,14 @@ if (!is.null(real_data$MS_lipidomics)) {
                                        split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES,
                                        winsor_limits = WINSOR_LIMITS))$results_df
     is_spike <- res$var1 == "Spike_1" & res$var2 == "Spike_2"
+    # Same screening without the two-variable criterion for rotated patterns
+    set.seed(6e6 + j)
+    res_off <- suppressMessages(detect_xor(data, class_col = "class", n_perm = N_PERM, check_rotated_axes = FALSE,
+                                           split_method = SPLIT_METHOD, split_quantiles = SPLIT_QUANTILES,
+                                           winsor_limits = WINSOR_LIMITS))$results_df
     data.frame(job, spike_detected = res$xor_shape_detected[is_spike] && res$xor_pattern[is_spike] == job$configuration,
-               other_detections = sum(res$xor_shape_detected[!is_spike]))
+               other_detections = sum(res$xor_shape_detected[!is_spike]),
+               other_detections_without_rotated_axes = sum(res_off$xor_shape_detected[!is_spike]))
   }, mc.cores = N_CORES)
   spike_raw <- do.call(rbind, spike_raw)
   spike_summary <- do.call(rbind, lapply(split(spike_raw, spike_raw[c("configuration", "separation")], drop = TRUE), function(d) {
@@ -123,7 +129,8 @@ if (!is.null(real_data$MS_lipidomics)) {
     data.frame(configuration = d$configuration[1], separation = d$separation[1], replicates = nrow(d),
                spike_detection_rate = mean(d$spike_detected), lower = ci[1], upper = ci[2],
                datasets_with_other_detections = sum(d$other_detections > 0),
-               max_other_detections = max(d$other_detections))
+               max_other_detections = max(d$other_detections),
+               datasets_with_other_detections_without_rotated_axes = sum(d$other_detections_without_rotated_axes > 0))
   }))
   write.csv(spike_summary, file.path(RESULTS_DIR, "spike_in_lipidomics.csv"), row.names = FALSE)
   print(spike_summary)

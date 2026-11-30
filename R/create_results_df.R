@@ -28,12 +28,16 @@ create_results_df <- function(orig_pair_list, settings) {
     # Diagnostic-tile occupancy (reported for candidate pairs when requested)
     occ_ok <- if (is.null(tile_pat$occupancy_ok)) NA else tile_pat$occupancy_ok
     occ_eval <- isTRUE(settings$check_occupancy) && isTRUE(tile_pat$candidate)
+    rot_eval <- isTRUE(settings$check_rotated_axes) && isTRUE(tile_pat$candidate) &&
+      identical(tile_pat$xor_pattern, "rotated")
 
     # Collect unmet criteria
     reasons <- c(
       if (tile_pat$p_adjusted >= settings$p_threshold) "purity not above chance",
       if (tile_pat$purity_lower < settings$purity_threshold) "purity below threshold",
       if (!tile_pat$coverage_ok) "incomplete pattern (expected tile empty or sparse)",
+      if (isTRUE(settings$check_rotated_axes) && tile_pat$candidate && identical(tile_pat$rotated_axes_ok, FALSE))
+        "rotated pattern not supported by both variables",
       if (isTRUE(settings$check_occupancy) && tile_pat$candidate && identical(tile_pat$occupancy_ok, FALSE))
         "diagnostic tiles not over-occupied",
       if (settings$check_tau && tile_pat$candidate && !isTRUE(tau_ok)) "class-wise tau criterion not met",
@@ -68,6 +72,8 @@ create_results_df <- function(orig_pair_list, settings) {
       tau_class1_p_value = if (is.null(taus)) NA else taus$tau_class1_p_value,
       tau_class2 = if (is.null(taus)) NA else taus$tau_class2,
       tau_class2_p_value = if (is.null(taus)) NA else taus$tau_class2_p_value,
+      rotated_axes_p_value = if (rot_eval) max(tile_pat$rotated_axes_p_value) else NA,
+      rotated_axes_ok = if (is.null(tile_pat$rotated_axes_ok)) NA else tile_pat$rotated_axes_ok,
       occupancy_share = if (occ_eval) tile_pat$occupancy_share else NA,
       occupancy_expected = if (occ_eval) tile_pat$occupancy_expected else NA,
       occupancy_p_value = if (occ_eval) tile_pat$occupancy_p_value else NA,

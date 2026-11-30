@@ -20,8 +20,15 @@
   (one-sided exact binomial test at `p_threshold`). It rejects XOR-like class
   arrangements without concentrated clusters (e.g., uniformly filled
   quadrants), but also XOR patterns with only moderately separated modes.
+* New criterion `check_rotated_axes` (default TRUE) for pairs detected as
+  rotated XOR patterns: each of the two variables must separate the classes on
+  its own as implied by the rotated pattern, on both sides of its middle
+  interval (permutation tests of the single-variable balanced accuracies).
+  Without it, a single variable with a non-monotone class effect combined with
+  an unrelated second variable could be detected as a rotated XOR pattern.
 * New columns in the results table: `occupancy_share`, `occupancy_expected`,
-  `occupancy_p_value`, `occupancy_ok`.
+  `occupancy_p_value`, `occupancy_ok`, `rotated_axes_p_value`,
+  `rotated_axes_ok`.
 
 ## Other
 
